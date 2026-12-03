@@ -117,6 +117,6 @@ trait HasOmnisearchPageActions
             '',
         );
 
-        return compact('id', 'group', 'title', 'subtitle', 'icon', 'keywords', 'url', 'iconHtml') + ['type' => 'url'];
+        return ['id' => $id, 'group' => $group, 'title' => $title, 'subtitle' => $subtitle, 'icon' => $icon, 'keywords' => $keywords, 'url' => $url, 'iconHtml' => $iconHtml] + ['type' => 'url'];
     }
 }
