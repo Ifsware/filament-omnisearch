@@ -21,7 +21,7 @@
         "larastan/larastan": "^3.10",
         "laravel/pint": "^1.29",
         "rector/rector": "^2.6",
-        "driftingly/rector-laravel": "^2.6"
+        "driftingly/rector-laravel": "^2.5"
     },
     "autoload": {
         "psr-4": {
@@ -41,6 +41,7 @@
         ],
         "lint": "vendor/bin/pint --test",
         "format": "vendor/bin/pint",
+        "analyse": "vendor/bin/phpstan analyse",
         "rector": "vendor/bin/rector",
         "rector-dry": "vendor/bin/rector --dry-run",
         "test": "vendor/bin/phpunit",

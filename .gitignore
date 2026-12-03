@@ -4,8 +4,6 @@
 /.phpunit.cache/
 /.phpunit.result.cache
 /workbench/
-/stubs/
-/phpstan.neon
 /.idea/
 /.vscode/
 *.DS_Store
