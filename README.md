@@ -1,5 +1,7 @@
 # Filament Omnisearch
 
+[![CI](https://github.com/Ifsware/filament-omnisearch/actions/workflows/ci.yml/badge.svg)](https://github.com/Ifsware/filament-omnisearch/actions/workflows/ci.yml)
+
 A keyboard-first command palette for [Filament v5](https://filamentphp.com). Press `⌘K` / `Ctrl+K` from anywhere in your panel to instantly search navigation items, database records, resource actions, and custom commands — without leaving your current page.
 
 Think of it as Spotlight or VS Code's command palette, built specifically for Filament. It replaces (or complements) Filament's native global search with a unified interface that covers everything: navigation, records, panel switching, page-specific actions, and any custom scope you register.
@@ -7,8 +9,6 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 ## Preview
 
 ![preview](resources/img/preview.png)
-
-
 
 ## Features
 
@@ -24,10 +24,14 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 
 ## Requirements
 
-- PHP 8.2+
-- Laravel 11+
-- Filament v5
-- Livewire v4
+| Package | Supported | Tested in CI |
+|---------|-----------|--------------|
+| PHP | 8.2+ | 8.2, 8.3, 8.4, 8.5 |
+| Laravel | 11.28+, 12 | 12 |
+| Filament | 5.x | 5.12 |
+| Livewire | 4.x | 4.4 |
+
+> Every Laravel 11 release and Filament releases before 5.12.1 are affected by security advisories, so Composer blocks them by default. Use Laravel 12 with an up-to-date Filament 5.
 
 ## Installation
 
@@ -60,6 +64,8 @@ php artisan vendor:publish --tag="omnisearch-config"
 ## What Works Out of the Box
 
 After installation and registration, opening the omnisearch palette (`⌘K` / `Ctrl+K`) gives you five built-in scopes automatically.
+
+The palette, its trigger button and the shortcut are only available to authenticated users on regular panel pages. They are not rendered for guests, or on Filament's simple pages such as login, registration, password reset, email verification and required multi-factor authentication setup.
 
 ### 1. Navigation Scope
 
@@ -288,7 +294,7 @@ class EditUser extends EditRecord
 
 ## Custom Scopes
 
-Implement `OmnisearchScope` to add any results you want. Each item must have a `type` of `url`, `action`, or `modal`.
+Implement `OmnisearchScope` to add any results you want. Each item must have a `type` of `url`, `action`, `modal`, or `clipboard`.
 
 ### URL item — navigates to a page
 
@@ -441,6 +447,9 @@ return [
         'message'     => null,  // leave null to use translation file (default)
         'suggestions' => ['dashboard', 'users', 'settings'],
     ],
+
+    // Text on the right side of the footer; set to null to hide it
+    'footer_brand' => 'Filament Omnisearch',
 ];
 ```
 
@@ -524,11 +533,18 @@ alt+p          // ⌥P / Alt+P
 
 ---
 
-## Testing
+## Development
 
 ```bash
-composer test
+composer test         # PHPUnit
+composer lint         # Pint (check only)
+composer format       # Pint (fix)
+composer analyse      # PHPStan
+composer rector-dry   # Rector (check only)
+composer rector       # Rector (apply)
 ```
+
+GitHub Actions runs Pint, PHPStan and Rector, plus PHPUnit on PHP 8.2–8.5, for every pull request and push to `main`. Pushing a `v*` tag creates a GitHub release with generated notes.
 
 ## License
 

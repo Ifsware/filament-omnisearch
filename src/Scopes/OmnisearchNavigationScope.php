@@ -11,6 +11,7 @@ use Filament\Support\Icons\Heroicon;
 use Ifsware\Omnisearch\Concerns\MatchesOmnisearchQuery;
 use Ifsware\Omnisearch\Concerns\TransConfig;
 use Ifsware\Omnisearch\Contracts\OmnisearchScope;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
 
 final class OmnisearchNavigationScope implements OmnisearchScope
@@ -48,14 +49,16 @@ final class OmnisearchNavigationScope implements OmnisearchScope
                     continue;
                 }
 
+                $label = $this->resolveLabel($item);
+
                 $items[] = [
-                    'id' => 'nav.'.Str::slug($item->getLabel()),
+                    'id' => 'nav.'.Str::slug($label),
                     'type' => 'url',
                     'group' => $this->transConfig('omnisearch.groups.navigate.label', 'omnisearch::omnisearch.navigate'),
-                    'title' => $item->getLabel(),
+                    'title' => $label,
                     'subtitle' => $this->resolveSubtitle($item),
                     'icon' => $this->resolveIcon($item),
-                    'keywords' => array_values(array_filter([$item->getLabel(), $this->resolveGroupLabel($item)])),
+                    'keywords' => array_values(array_filter([$label, $this->resolveGroupLabel($item)])),
                     'url' => $item->getUrl(),
                 ];
             }
@@ -65,6 +68,13 @@ final class OmnisearchNavigationScope implements OmnisearchScope
             $items,
             fn (array $item): bool => $this->matchesQuery($item, $query),
         ));
+    }
+
+    private function resolveLabel(NavigationItem $item): string
+    {
+        $label = $item->getLabel();
+
+        return mb_trim(strip_tags($label instanceof Htmlable ? $label->toHtml() : $label));
     }
 
     private function resolveIcon(NavigationItem $item): string

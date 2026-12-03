@@ -6,6 +6,7 @@ namespace Ifsware\Omnisearch;
 
 use Filament\Contracts\Plugin;
 use Filament\Facades\Filament;
+use Filament\Pages\SimplePage;
 use Filament\Panel;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
@@ -54,13 +55,13 @@ final class OmnisearchPlugin implements Plugin
 
         $panel->renderHook(
             PanelsRenderHook::BODY_START,
-            fn (): View => view()->make('omnisearch::components.mount'),
+            fn (): string|View => self::shouldRender() ? view()->make('omnisearch::components.mount') : '',
         );
 
         $panel->renderHook(
             PanelsRenderHook::USER_MENU_BEFORE,
             function (): string|View {
-                if (! Filament::hasTopbar()) {
+                if (! Filament::hasTopbar() || ! self::shouldRender()) {
                     return '';
                 }
 
@@ -71,13 +72,28 @@ final class OmnisearchPlugin implements Plugin
         $panel->renderHook(
             PanelsRenderHook::SIDEBAR_NAV_START,
             function (): string|View {
-                if (Filament::hasTopbar()) {
+                if (Filament::hasTopbar() || ! self::shouldRender()) {
                     return '';
                 }
 
                 return view()->make('omnisearch::components.trigger-sidebar');
             },
         );
+    }
+
+    /**
+     * Simple pages (login, email verification, required 2FA setup) share the panel layout and,
+     * once authenticated, the user menu, but there is nothing to search there.
+     */
+    public static function shouldRender(): bool
+    {
+        if (! Filament::auth()->check()) {
+            return false;
+        }
+
+        $controller = request()->route()?->getControllerClass();
+
+        return ! is_string($controller) || ! is_subclass_of($controller, SimplePage::class);
     }
 
     public function boot(Panel $panel): void

@@ -1,0 +1,6 @@
+providers:
+  - BladeUI\Icons\BladeIconsServiceProvider
+  - BladeUI\Heroicons\BladeHeroiconsServiceProvider
+  - Livewire\LivewireServiceProvider
+  - Filament\FilamentServiceProvider
+  - Ifsware\Omnisearch\OmnisearchServiceProvider
