@@ -35,6 +35,24 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
         isFirstNavigation: true,
         topbarCount: {{ count($panels) + count($actions) }},
         recentSearches: JSON.parse(localStorage.getItem('omnisearch-recent') || '[]'),
+        renderedSearch: '',
+        init() {
+            $wire.$hook('morphed', () => this.$nextTick(() => this.afterRender()))
+        },
+        afterRender() {
+            const search = $wire.search ?? ''
+            if (search !== this.renderedSearch) {
+                this.renderedSearch = search
+                if (search.trim()) this.highlightFirstResult()
+            }
+            this.updatePreview()
+            this.rebuildItemShortcuts()
+        },
+        highlightFirstResult() {
+            const first = this.$refs.results?.querySelector('[data-command-index]')
+                ?? this.$refs.omnisearchContent?.querySelector('[data-command-index]')
+            this.activeIndex = first ? parseInt(first.dataset.commandIndex) : 0
+        },
         updatePreview() {
             if (!this.searchQuery.trim()) {
                 this.activePreview = null
@@ -218,7 +236,6 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
     x-on:open-omnisearch.window="openPalette()"
     x-on:omnisearch-page-actions.window="pageActions = $event.detail.actions ?? []; $nextTick(() => rebuildItemShortcuts())"
     x-on:livewire:navigated.window="if (isFirstNavigation) { isFirstNavigation = false } else { closePalette(); pageActions = [] }"
-    x-on:livewire:updated.window="$nextTick(() => { updatePreview(); rebuildItemShortcuts() })"
     x-effect="document.body.style.overflow = open ? 'hidden' : ''; updatePreview()"
 >
     {{-- Overlay --}}
