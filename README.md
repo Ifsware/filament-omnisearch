@@ -79,6 +79,8 @@ Searches **records** across all resources that have Filament's global search ena
 - `getGlobalSearchResultDetails()` — method override returning fields shown in the subtitle and preview panel
 - A custom `getGlobalSearchResults()` implementation
 
+Records are only searched once the query has at least `resource_min_query_length` characters (default `1`). Raise it to `2` to stop a one letter query from hitting the database.
+
 **Minimal example** — make a resource record searchable:
 
 ```php
@@ -423,6 +425,9 @@ return [
 
     // Maximum number of results returned across all scopes
     'max_results' => 50,
+
+    // Minimum query length before resource records are searched in the database
+    'resource_min_query_length' => 1,
 
     // Keyboard shortcut to open the palette (mod = Cmd on Mac, Ctrl on Windows/Linux)
     'shortcut' => 'mod+k',

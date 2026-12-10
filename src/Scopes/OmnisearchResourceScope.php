@@ -32,7 +32,7 @@ final class OmnisearchResourceScope implements OmnisearchScope
      */
     public function getItems(string $query, array $context): array
     {
-        if ($query === '') {
+        if ($query === '' || mb_strlen($query) < Config::integer('omnisearch.resource_min_query_length', 1)) {
             return [];
         }
 

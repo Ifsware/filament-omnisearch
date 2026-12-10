@@ -39,6 +39,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Resource Search Minimum Query Length
+    |--------------------------------------------------------------------------
+    | Resource records are searched in the database through Filament's global
+    | search. Queries shorter than this skip that search. Raise it to 2 to stop
+    | a one letter query from hitting the database.
+    */
+    'resource_min_query_length' => 1,
+
+    /*
+    |--------------------------------------------------------------------------
     | Search Input Placeholder
     |--------------------------------------------------------------------------
     | Leave null to use the translation file (default). Set a string here

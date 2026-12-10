@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Ifsware\Omnisearch\Tests;
 
+use Filament\Facades\Filament;
+use Filament\Panel;
 use Ifsware\Omnisearch\Contracts\OmnisearchScope;
 use Ifsware\Omnisearch\Livewire\Omnisearch;
 use Ifsware\Omnisearch\OmnisearchAction;
 use Ifsware\Omnisearch\OmnisearchManager;
 use Ifsware\Omnisearch\Scopes\OmnisearchActionScope;
+use Ifsware\Omnisearch\Scopes\OmnisearchResourceScope;
 use Ifsware\Omnisearch\Tests\Stubs\PreviewScopeStub;
+use Ifsware\Omnisearch\Tests\Stubs\RecordingGlobalSearchProviderStub;
 use Ifsware\Omnisearch\Tests\Stubs\TestScopeStub;
 
 final class OmnisearchScopeTest extends TestbenchTestCase
@@ -107,6 +111,20 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         (new Omnisearch)->executeAction('hidden-action');
 
         $this->assertFalse($executed);
+    }
+
+    public function test_resource_scope_skips_queries_shorter_than_the_minimum_length(): void
+    {
+        RecordingGlobalSearchProviderStub::$queries = [];
+        $panel = Panel::make()->id('testing')->default()->globalSearch(RecordingGlobalSearchProviderStub::class);
+        Filament::registerPanel($panel);
+        Filament::setCurrentPanel($panel);
+        config(['omnisearch.resource_min_query_length' => 3]);
+
+        (new OmnisearchResourceScope)->getItems('ab', []);
+        (new OmnisearchResourceScope)->getItems('abc', []);
+
+        $this->assertSame(['abc'], RecordingGlobalSearchProviderStub::$queries);
     }
 
     public function test_render_includes_preview_in_data_command(): void
