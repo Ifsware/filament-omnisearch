@@ -570,3 +570,30 @@
     color: var(--omnisearch-kbd-text);
     padding: 0.125rem 0.25rem;
 }
+
+/* ─── Mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+    .omnisearch-modal { top: 1rem; }
+    .omnisearch-card-body {
+        flex-direction: column;
+        max-height: calc(100vh - 9rem);
+        max-height: calc(100dvh - 9rem);
+    }
+    .omnisearch-card-main { min-height: 0; }
+    .omnisearch-preview-panel {
+        width: auto;
+        max-height: 30vh;
+        border-left: none;
+        border-top: 1px solid var(--omnisearch-border);
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+    .omnisearch-preview-header { padding-bottom: 0.625rem; }
+}
+
+/* Touch screens have no keyboard to use the footer shortcuts with */
+@media (hover: none) and (pointer: coarse) {
+    .omnisearch-footer-shortcuts { display: none; }
+    .omnisearch-footer { justify-content: flex-end; }
+    .omnisearch-footer:has(> .omnisearch-footer-shortcuts:only-child) { display: none; }
+}

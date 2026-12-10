@@ -76,6 +76,8 @@ final class OmnisearchScopeTest extends TestbenchTestCase
 
         $this->assertStringContainsString('Test Action', $html);
         $this->assertStringContainsString('No recent searches', $html);
+        $this->assertStringContainsString('role="listbox"', $html);
+        $this->assertStringContainsString('id="omnisearch-item-0"', $html);
     }
 
     public function test_render_includes_preview_in_data_command(): void
