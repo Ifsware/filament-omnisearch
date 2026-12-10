@@ -158,9 +158,11 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                 items[nextPos]?.scrollIntoView({ block: 'nearest' })
             })
         },
+        isTopbarActive() {
+            return !!this.$refs.omnisearchContent?.querySelector(`.omnisearch-topbar [data-command-index='${this.activeIndex}']`)
+        },
         moveTopbar(direction) {
-            const items = [...(this.$refs.omnisearchContent?.querySelectorAll('[data-command-index]') ?? [])]
-                .filter(el => parseInt(el.dataset.commandIndex) < this.topbarCount)
+            const items = [...(this.$refs.omnisearchContent?.querySelectorAll('.omnisearch-topbar [data-command-index]') ?? [])]
             if (!items.length) return
             const currentPos = items.findIndex(el => el.dataset.commandIndex === String(this.activeIndex))
             const nextPos = currentPos === -1
@@ -230,8 +232,8 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
     x-on:keydown.window.prevent.escape="open ? closePalette() : null"
     x-on:keydown.window.prevent.arrow-down="open ? moveSelection(1) : null"
     x-on:keydown.window.prevent.arrow-up="open ? moveSelection(-1) : null"
-    x-on:keydown.window.arrow-left="if (open && !searchQuery) { $event.preventDefault(); moveTopbar(-1) }"
-    x-on:keydown.window.arrow-right="if (open && !searchQuery) { $event.preventDefault(); moveTopbar(1) }"
+    x-on:keydown.window.arrow-left="if (open && (!searchQuery || isTopbarActive())) { $event.preventDefault(); moveTopbar(-1) }"
+    x-on:keydown.window.arrow-right="if (open && (!searchQuery || isTopbarActive())) { $event.preventDefault(); moveTopbar(1) }"
     x-on:keydown.window.enter="if (open) { $event.preventDefault(); executeActiveCommand() }"
     x-on:open-omnisearch.window="openPalette()"
     x-on:omnisearch-page-actions.window="pageActions = $event.detail.actions ?? []; $nextTick(() => rebuildItemShortcuts())"
