@@ -549,9 +549,10 @@ composer format       # Pint (fix)
 composer analyse      # PHPStan
 composer rector-dry   # Rector (check only)
 composer rector       # Rector (apply)
+composer test-js      # Node tests for resources/dist/omnisearch.js
 ```
 
-GitHub Actions runs Pint, PHPStan and Rector, plus PHPUnit on PHP 8.2–8.5, for every pull request and push to `main`. Pushing a `v*` tag creates a GitHub release with generated notes.
+GitHub Actions runs Pint, PHPStan and Rector, plus PHPUnit on PHP 8.2–8.5 and the Node tests, for every pull request and push to `main`. Pushing a `v*` tag creates a GitHub release with generated notes.
 
 ## License
 
