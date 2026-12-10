@@ -37,7 +37,10 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 
 ```bash
 composer require ifsware/filament-omnisearch
+php artisan filament:assets
 ```
+
+`filament:assets` publishes the plugin's stylesheet and script. Run it again after every update, or let the `@php artisan filament:upgrade` script that Filament adds to `composer.json` do it for you.
 
 Register the plugin in your Filament panel provider:
 
