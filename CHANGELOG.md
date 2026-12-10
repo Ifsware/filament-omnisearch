@@ -4,7 +4,7 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-10
 
 ### Added
 
@@ -57,7 +57,7 @@ All notable changes to this plugin are documented here. The format follows
 
 - First release.
 
-[Unreleased]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.1...HEAD
+[1.3.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.0...v1.1.0
