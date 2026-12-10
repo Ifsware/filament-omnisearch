@@ -19,7 +19,7 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 - **Recent Searches** — Persisted per-browser with configurable toggle
 - **Page Actions** — Auto-detect Create/List actions; discoverable from any page via search
 - **Dark Mode** — Follows Filament's theme automatically
-- **Fuzzy Search** — Smart matching with keyword support
+- **Fuzzy Search** — Smart matching with keyword support; the matched part of each result title is highlighted. A one letter query only matches the start of a word, and scattered letters match from three letters on
 - **Multilingual** — Built-in translations for English, Indonesian, and Dutch
 
 ## Requirements

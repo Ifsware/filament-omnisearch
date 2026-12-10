@@ -504,7 +504,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                                         </span>
                                                     </div>
                                                     <div class="omnisearch-item-body">
-                                                        <div class="omnisearch-item-title">{{ $item['title'] }}</div>
+                                                        <div class="omnisearch-item-title">{{ \Ifsware\Omnisearch\OmnisearchFuzzyMatcher::highlight($search, $item['title']) }}</div>
                                                         <div class="omnisearch-item-subtitle">{{ $item['subtitle'] }}</div>
                                                     </div>
                                                     <div class="omnisearch-item-meta">

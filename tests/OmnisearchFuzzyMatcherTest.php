@@ -24,7 +24,30 @@ final class OmnisearchFuzzyMatcherTest extends TestCase
             'no match' => ['xyz', 'Users list', 0],
             'empty query' => ['  ', 'Users list', 0],
             'multibyte text' => ['café', 'Café menu', 90],
+            'single character at the start of a word' => ['l', 'Users list', 70],
+            'single character inside a word' => ['s', 'Users list', 0],
+            'two characters inside a word' => ['se', 'Users list', 80],
+            'two scattered characters' => ['ul', 'Users list', 0],
         ];
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function highlights(): array
+    {
+        return [
+            'whole query' => ['list', 'Users list', 'Users <mark>list</mark>'],
+            'start of a word first' => ['is', 'This issue', 'This <mark>is</mark>sue'],
+            'every word' => ['us li', 'Users list', '<mark>Us</mark>ers <mark>li</mark>st'],
+            'single character only at a word start' => ['s', 'Users sync', 'Users <mark>s</mark>ync'],
+            'no match' => ['xyz', 'Users', 'Users'],
+            'escapes html' => ['b', '<i> & bold', '&lt;i&gt; &amp; <mark>b</mark>old'],
+        ];
+    }
+
+    #[DataProvider('highlights')]
+    public function test_highlight(string $query, string $text, string $expected): void
+    {
+        $this->assertSame($expected, OmnisearchFuzzyMatcher::highlight($query, $text)->toHtml());
     }
 
     #[DataProvider('scores')]
