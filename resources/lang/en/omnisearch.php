@@ -15,6 +15,7 @@ return [
     'recent' => 'Recent',
     'clear' => 'Clear',
     'remove_aria_label' => 'Remove',
+    'dialog_aria_label' => 'Search',
 
     'no_results' => 'No results for ":query"',
     'try' => 'Try:',

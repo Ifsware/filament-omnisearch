@@ -260,6 +260,9 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
         x-transition:leave-start="omnisearch-leave-start"
         x-transition:leave-end="omnisearch-leave-end"
         class="omnisearch-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="{{ __('omnisearch::omnisearch.dialog_aria_label') }}"
         :class="{ 'omnisearch-modal--preview': activePreview }"
     >
         <div x-ref="omnisearchContent" class="omnisearch-card">
@@ -272,6 +275,12 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                     </svg>
                     <input
                         x-ref="input"
+                        role="combobox"
+                        aria-expanded="true"
+                        aria-autocomplete="list"
+                        aria-controls="omnisearch-listbox"
+                        :aria-activedescendant="'omnisearch-item-' + activeIndex"
+                        aria-label="{{ config('omnisearch.placeholder') ?? __('omnisearch::omnisearch.placeholder') }}"
                         wire:model.live.debounce.150ms="search"
                         x-on:input="searchQuery = $event.target.value"
                         type="text"
@@ -290,7 +299,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
             <div class="omnisearch-card-body">
 
                 {{-- Main column --}}
-                <div class="omnisearch-card-main">
+                <div id="omnisearch-listbox" role="listbox" class="omnisearch-card-main">
 
                     @php($itemIndex = 0)
 
@@ -304,6 +313,9 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                         <button
                                             type="button"
                                             data-command-index="{{ $itemIndex }}"
+                                            id="omnisearch-item-{{ $itemIndex }}"
+                                            role="option"
+                                            :aria-selected="activeIndex === {{ $itemIndex }}"
                                             data-command='@json($panel)'
                                             x-on:mouseenter="setActiveIndex({{ $itemIndex }})"
                                             x-on:click="execute(JSON.parse($el.dataset.command))"
@@ -326,6 +338,9 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                         <button
                                             type="button"
                                             data-command-index="{{ $itemIndex }}"
+                                            id="omnisearch-item-{{ $itemIndex }}"
+                                            role="option"
+                                            :aria-selected="activeIndex === {{ $itemIndex }}"
                                             data-command='@json($action)'
                                             x-on:mouseenter="setActiveIndex({{ $itemIndex }})"
                                             x-on:click="execute(JSON.parse($el.dataset.command))"
@@ -353,6 +368,9 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                 <button
                                     type="button"
                                     :data-command-index="topbarCount + 200"
+                                    :id="'omnisearch-item-' + (topbarCount + 200)"
+                                    role="option"
+                                    :aria-selected="activeIndex === topbarCount + 200"
                                     :data-command="JSON.stringify({ type: 'clear' })"
                                     x-on:mouseenter="setActiveIndex(topbarCount + 200)"
                                     x-on:click="clearRecentSearches()"
@@ -366,6 +384,9 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                         <button
                                             type="button"
                                             :data-command-index="topbarCount + 100 + idx"
+                                            :id="'omnisearch-item-' + (topbarCount + 100 + idx)"
+                                            role="option"
+                                            :aria-selected="activeIndex === topbarCount + 100 + idx"
                                             :data-command="JSON.stringify({ type: 'recent', term: term })"
                                             x-on:mouseenter="setActiveIndex(topbarCount + 100 + idx)"
                                             x-on:click="applyRecentSearch(term)"
@@ -399,6 +420,9 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                             <button
                                                 type="button"
                                                 :data-command-index="topbarCount + idx"
+                                                :id="'omnisearch-item-' + (topbarCount + idx)"
+                                                role="option"
+                                                :aria-selected="activeIndex === topbarCount + idx"
                                                 :data-command="JSON.stringify(action)"
                                                 x-on:mouseenter="setActiveIndex(topbarCount + idx)"
                                                 x-on:click="execute(action)"
@@ -465,6 +489,9 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                                 <button
                                                     type="button"
                                                     data-command-index="{{ $groupedOffset + $groupedIdx }}"
+                                                    id="omnisearch-item-{{ $groupedOffset + $groupedIdx }}"
+                                                    role="option"
+                                                    :aria-selected="activeIndex === {{ $groupedOffset + $groupedIdx }}"
                                                     data-command='@json($item)'
                                                     x-on:mouseenter="setActiveIndex({{ $groupedOffset + $groupedIdx }})"
                                                     x-on:click="execute(JSON.parse($el.dataset.command))"

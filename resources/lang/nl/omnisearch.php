@@ -15,6 +15,7 @@ return [
     'recent' => 'Recent',
     'clear' => 'Wissen',
     'remove_aria_label' => 'Verwijderen',
+    'dialog_aria_label' => 'Zoeken',
 
     'no_results' => 'Geen resultaten voor ":query"',
     'try' => 'Probeer:',

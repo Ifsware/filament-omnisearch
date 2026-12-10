@@ -15,6 +15,7 @@ return [
     'recent' => 'Terbaru',
     'clear' => 'Hapus',
     'remove_aria_label' => 'Hapus',
+    'dialog_aria_label' => 'Pencarian',
 
     'no_results' => 'Tidak ada hasil untuk ":query"',
     'try' => 'Coba:',
