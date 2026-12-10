@@ -37,6 +37,7 @@ final class OmnisearchNavigationScope implements OmnisearchScope
         $items = [];
 
         foreach (Filament::getNavigation() as $group) {
+            $navigationGroupLabel = $this->toPlainText($group->getLabel());
             $rawItems = $group->getItems();
             $groupItems = is_array($rawItems) ? $rawItems : $rawItems->toArray();
 
@@ -50,15 +51,20 @@ final class OmnisearchNavigationScope implements OmnisearchScope
                 }
 
                 $label = $this->resolveLabel($item);
+                $groupLabel = $this->resolveGroupLabel($item);
+
+                if (! filled($groupLabel)) {
+                    $groupLabel = $navigationGroupLabel;
+                }
 
                 $items[] = [
-                    'id' => 'nav.'.Str::slug($label),
+                    'id' => 'nav.'.Str::slug(mb_trim($groupLabel.' '.$label)),
                     'type' => 'url',
                     'group' => $this->transConfig('omnisearch.groups.navigate.label', 'omnisearch::omnisearch.navigate'),
                     'title' => $label,
-                    'subtitle' => $this->resolveSubtitle($item),
+                    'subtitle' => filled($groupLabel) ? $groupLabel : $this->transConfig('omnisearch.groups.navigate.subtitle', 'omnisearch::omnisearch.navigate_subtitle'),
                     'icon' => $this->resolveIcon($item),
-                    'keywords' => array_values(array_filter([$label, $this->resolveGroupLabel($item)])),
+                    'keywords' => array_values(array_filter([$label, $groupLabel])),
                     'url' => $item->getUrl(),
                 ];
             }
@@ -72,9 +78,16 @@ final class OmnisearchNavigationScope implements OmnisearchScope
 
     private function resolveLabel(NavigationItem $item): string
     {
-        $label = $item->getLabel();
+        return $this->toPlainText($item->getLabel());
+    }
 
-        return mb_trim(strip_tags($label instanceof Htmlable ? $label->toHtml() : $label));
+    private function toPlainText(string|Htmlable|null $value): string
+    {
+        if ($value === null) {
+            return '';
+        }
+
+        return mb_trim(strip_tags($value instanceof Htmlable ? $value->toHtml() : $value));
     }
 
     private function resolveIcon(NavigationItem $item): string
@@ -111,12 +124,5 @@ final class OmnisearchNavigationScope implements OmnisearchScope
         }
 
         return is_string($group) ? $group : '';
-    }
-
-    private function resolveSubtitle(NavigationItem $item): string
-    {
-        $group = $this->resolveGroupLabel($item);
-
-        return filled($group) ? $group : $this->transConfig('omnisearch.groups.navigate.subtitle', 'omnisearch::omnisearch.navigate_subtitle');
     }
 }
