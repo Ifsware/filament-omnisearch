@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Ifsware\Omnisearch\Scopes;
 
-use BackedEnum;
 use Filament\Facades\Filament;
 use Filament\Navigation\NavigationItem;
-use Filament\Support\Icons\Heroicon;
 use Ifsware\Omnisearch\Concerns\MatchesOmnisearchQuery;
+use Ifsware\Omnisearch\Concerns\ResolvesOmnisearchIcon;
 use Ifsware\Omnisearch\Concerns\TransConfig;
 use Ifsware\Omnisearch\Contracts\OmnisearchScope;
 use Illuminate\Contracts\Support\Htmlable;
@@ -17,6 +16,7 @@ use Illuminate\Support\Str;
 final class OmnisearchNavigationScope implements OmnisearchScope
 {
     use MatchesOmnisearchQuery;
+    use ResolvesOmnisearchIcon;
     use TransConfig;
 
     public function isActive(): bool
@@ -63,7 +63,7 @@ final class OmnisearchNavigationScope implements OmnisearchScope
                     'group' => $this->transConfig('omnisearch.groups.navigate.label', 'omnisearch::omnisearch.navigate'),
                     'title' => $label,
                     'subtitle' => filled($groupLabel) ? $groupLabel : $this->transConfig('omnisearch.groups.navigate.subtitle', 'omnisearch::omnisearch.navigate_subtitle'),
-                    'icon' => $this->resolveIcon($item),
+                    'icon' => $this->resolveIconName($item->getIcon(), 'heroicon-o-link'),
                     'keywords' => array_values(array_filter([$label, $groupLabel])),
                     'url' => $item->getUrl(),
                 ];
@@ -88,25 +88,6 @@ final class OmnisearchNavigationScope implements OmnisearchScope
         }
 
         return mb_trim(strip_tags($value instanceof Htmlable ? $value->toHtml() : $value));
-    }
-
-    private function resolveIcon(NavigationItem $item): string
-    {
-        $icon = $item->getIcon();
-
-        if ($icon instanceof Heroicon) {
-            return 'heroicon-'.$icon->value;
-        }
-
-        if ($icon instanceof BackedEnum) {
-            return (string) $icon->value;
-        }
-
-        if (is_string($icon)) {
-            return $icon;
-        }
-
-        return 'heroicon-o-link';
     }
 
     private function resolveGroupLabel(NavigationItem $item): string
