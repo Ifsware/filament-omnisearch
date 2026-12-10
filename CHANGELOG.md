@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes to this plugin are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `OmnisearchAction::visible(bool|Closure)` hides an action from the palette and refuses to execute it.
+- `resource_min_query_length` config option (default `1`) to skip the resource search for short queries.
+- The matched part of each result title is highlighted. Style it with `--omnisearch-highlight-bg`.
+- Screen reader support: the palette is a dialog, the search input a combobox and the results a listbox.
+- Node tests for the palette script, run with `composer test-js` and in CI.
+
+### Changed
+
+- On small screens the preview panel sits below the results instead of squeezing them, and the palette sits at the top of the screen.
+- On touch screens the keyboard hints in the footer are hidden.
+- ← and → also move between the top bar chips while searching, once a chip is selected.
+- Navigation results show their navigation group as the subtitle, so items with the same label can be told apart.
+- Resource results use the resource's navigation icon.
+- A one letter query only matches the start of a word, and scattered letters only match from three letters on.
+- Recent searches are stored per panel and user. Recent searches stored under the old shared key are removed once.
+- The palette script moved from the Blade view to `resources/dist/omnisearch.js`, registered as a Filament asset. Run `php artisan filament:assets` after updating.
+
+### Fixed
+
+- Create and list page actions only appear when the user may create or view the resource.
+- Page action icons are rendered only for matching results, once per icon.
+
+### Removed
+
+- The unused `resources/css/omnisearch.css` copy. The stylesheet lives in `resources/dist/omnisearch.css`.
+
+## [1.2.1] - 2026-12-05
+
+### Changed
+
+- The first result is highlighted when search results arrive.
+
+## [1.2.0] - 2026-12-03
+
+### Changed
+
+- Omnisearch is not rendered for guests or on Filament's simple pages, such as login and password reset.
+
+## [1.1.0] - 2026-08-05
+
+### Added
+
+- Configurable footer brand text.
+- ← and → move between the top bar chips.
+
+## [1.0] - 2026-07-09
+
+- First release.
+
+[Unreleased]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.0...v1.1.0
+[1.0]: https://github.com/Ifsware/filament-omnisearch/releases/tag/v1.0

@@ -37,7 +37,10 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 
 ```bash
 composer require ifsware/filament-omnisearch
+php artisan filament:assets
 ```
+
+`filament:assets` publishes the plugin's stylesheet and script. Run it again after every update, or let the `@php artisan filament:upgrade` script that Filament adds to `composer.json` do it for you.
 
 Register the plugin in your Filament panel provider:
 
@@ -549,9 +552,10 @@ composer format       # Pint (fix)
 composer analyse      # PHPStan
 composer rector-dry   # Rector (check only)
 composer rector       # Rector (apply)
+composer test-js      # Node tests for resources/dist/omnisearch.js
 ```
 
-GitHub Actions runs Pint, PHPStan and Rector, plus PHPUnit on PHP 8.2–8.5, for every pull request and push to `main`. Pushing a `v*` tag creates a GitHub release with generated notes.
+GitHub Actions runs Pint, PHPStan and Rector, plus PHPUnit on PHP 8.2–8.5 and the Node tests, for every pull request and push to `main`. Pushing a `v*` tag creates a GitHub release with generated notes.
 
 ## License
 

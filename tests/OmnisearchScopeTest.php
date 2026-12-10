@@ -82,7 +82,7 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         $this->assertStringContainsString('Test Action', $html);
         $this->assertStringContainsString('No recent searches', $html);
         $this->assertStringContainsString('role="listbox"', $html);
-        $this->assertStringContainsString('id="omnisearch-item-0"', $html);
+        $this->assertStringContainsString('id="omnisearch-item-top-0"', $html);
     }
 
     public function test_hidden_actions_are_left_out_of_the_action_scope(): void

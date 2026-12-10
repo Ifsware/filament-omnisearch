@@ -13,224 +13,12 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
 
 <div
     wire:ignore.self
-    x-data="{
-        open: false,
-        activeIndex: 0,
-        activePreview: null,
-        searchQuery: '',
-        copiedId: null,
-        copyFallback(text) {
-            const el = document.createElement('textarea')
-            el.value = text
-            el.style.cssText = 'position:fixed;opacity:0;pointer-events:none'
-            document.body.appendChild(el)
-            el.select()
-            document.execCommand('copy')
-            document.body.removeChild(el)
-        },
+    x-data="omnisearch({
         shortcutKey: @js(config('omnisearch.shortcut', 'mod+k')),
         recentSearchesEnabled: @js(config('omnisearch.recent_searches.enabled', true)),
-        pageActions: [],
-        itemShortcuts: [],
-        isFirstNavigation: true,
-        topbarCount: {{ count($panels) + count($actions) }},
+        recentSearchesMax: @js(config('omnisearch.recent_searches.max', 5)),
         recentSearchesKey: @js($recentSearchesKey),
-        recentSearches: JSON.parse(localStorage.getItem(@js($recentSearchesKey)) || '[]'),
-        renderedSearch: '',
-        init() {
-            // Recent searches used to share one key between every user of the browser
-            localStorage.removeItem('omnisearch-recent')
-            $wire.$hook('morphed', () => this.$nextTick(() => this.afterRender()))
-        },
-        afterRender() {
-            const search = $wire.search ?? ''
-            if (search !== this.renderedSearch) {
-                this.renderedSearch = search
-                if (search.trim()) this.highlightFirstResult()
-            }
-            this.updatePreview()
-            this.rebuildItemShortcuts()
-        },
-        highlightFirstResult() {
-            const first = this.$refs.results?.querySelector('[data-command-index]')
-                ?? this.$refs.omnisearchContent?.querySelector('[data-command-index]')
-            this.activeIndex = first ? parseInt(first.dataset.commandIndex) : 0
-        },
-        updatePreview() {
-            if (!this.searchQuery.trim()) {
-                this.activePreview = null
-                return
-            }
-            const el = this.$refs.omnisearchContent?.querySelector(`[data-command-index='${this.activeIndex}']`)
-            const cmd = el ? JSON.parse(el.dataset.command ?? 'null') : null
-            this.activePreview = cmd?.preview ?? null
-        },
-        addRecentSearch(term) {
-            if (!this.recentSearchesEnabled || !term.trim()) return
-            this.recentSearches = [term, ...this.recentSearches.filter(s => s !== term)].slice(0, @js(config('omnisearch.recent_searches.max', 5)))
-            localStorage.setItem(this.recentSearchesKey, JSON.stringify(this.recentSearches))
-        },
-        removeRecentSearch(term) {
-            this.recentSearches = this.recentSearches.filter(s => s !== term)
-            localStorage.setItem(this.recentSearchesKey, JSON.stringify(this.recentSearches))
-        },
-        clearRecentSearches() {
-            this.recentSearches = []
-            localStorage.removeItem(this.recentSearchesKey)
-        },
-        applyRecentSearch(term) {
-            $wire.set('search', term)
-            this.$nextTick(() => this.$refs.input.focus())
-        },
-        matchesShortcutString(event, shortcutStr) {
-            const parts = shortcutStr.toLowerCase().split('+')
-            const key = parts[parts.length - 1]
-            if (event.key.toLowerCase() !== key) return false
-            if (parts.includes('mod') && !event.metaKey && !event.ctrlKey) return false
-            if (parts.includes('ctrl') && !event.ctrlKey) return false
-            if (parts.includes('meta') && !event.metaKey) return false
-            if (parts.includes('shift') && !event.shiftKey) return false
-            if (parts.includes('alt') && !event.altKey) return false
-            return true
-        },
-        matchesShortcut(event) {
-            return this.matchesShortcutString(event, this.shortcutKey)
-        },
-        rebuildItemShortcuts() {
-            const shortcuts = []
-            for (const action of this.pageActions) {
-                if (action.shortcut) shortcuts.push({ shortcut: action.shortcut, command: action })
-            }
-            const els = this.$refs.omnisearchContent?.querySelectorAll('[data-command]') ?? []
-            for (const el of els) {
-                try {
-                    const cmd = JSON.parse(el.dataset.command)
-                    if (cmd?.shortcut) shortcuts.push({ shortcut: cmd.shortcut, command: cmd })
-                } catch {}
-            }
-            this.itemShortcuts = shortcuts
-        },
-        handleKeydown(event) {
-            if (this.matchesShortcut(event)) { event.preventDefault(); this.openPalette(); return }
-            for (const action of this.pageActions) {
-                if (action.shortcut && this.matchesShortcutString(event, action.shortcut)) {
-                    event.preventDefault()
-                    this.execute(action)
-                    return
-                }
-            }
-            for (const entry of this.itemShortcuts) {
-                if (this.matchesShortcutString(event, entry.shortcut)) {
-                    event.preventDefault()
-                    this.execute(entry.command)
-                    return
-                }
-            }
-        },
-        openPalette() {
-            this.open = true
-            this.activeIndex = 0
-            this.activePreview = null
-            this.$nextTick(() => {
-                this.$refs.input.focus()
-                this.$refs.input.select()
-            })
-        },
-        closePalette(resetSearch = true) {
-            this.open = false
-            this.activeIndex = 0
-            this.activePreview = null
-            this.searchQuery = ''
-            if (resetSearch) {
-                $wire.set('search', '')
-            }
-        },
-        setActiveIndex(index) {
-            this.activeIndex = index
-            this.updatePreview()
-        },
-        moveSelection(direction) {
-            const items = [...(this.$refs.omnisearchContent?.querySelectorAll('[data-command-index]') ?? [])]
-            if (!items.length) return
-            const currentPos = items.findIndex(el => el.dataset.commandIndex === String(this.activeIndex))
-            const nextPos = currentPos === -1
-                ? (direction >= 0 ? 0 : items.length - 1)
-                : (currentPos + direction + items.length) % items.length
-            this.activeIndex = parseInt(items[nextPos].dataset.commandIndex)
-            this.$nextTick(() => {
-                items[nextPos]?.scrollIntoView({ block: 'nearest' })
-            })
-        },
-        isTopbarActive() {
-            return !!this.$refs.omnisearchContent?.querySelector(`.omnisearch-topbar [data-command-index='${this.activeIndex}']`)
-        },
-        moveTopbar(direction) {
-            const items = [...(this.$refs.omnisearchContent?.querySelectorAll('.omnisearch-topbar [data-command-index]') ?? [])]
-            if (!items.length) return
-            const currentPos = items.findIndex(el => el.dataset.commandIndex === String(this.activeIndex))
-            const nextPos = currentPos === -1
-                ? (direction >= 0 ? 0 : items.length - 1)
-                : (currentPos + direction + items.length) % items.length
-            this.activeIndex = parseInt(items[nextPos].dataset.commandIndex)
-            this.$nextTick(() => {
-                items[nextPos]?.scrollIntoView({ block: 'nearest' })
-            })
-        },
-        execute(command) {
-            if (!command) return
-            const term = this.$refs.input?.value?.trim()
-            if (command.type === 'modal') {
-                this.closePalette(false)
-                requestAnimationFrame(() => {
-                    window.dispatchEvent(new CustomEvent('open-modal', { detail: { id: command.modalId } }))
-                    $wire.set('search', '')
-                })
-                return
-            }
-            if (command.type === 'action') {
-                if (term) this.addRecentSearch(term)
-                this.closePalette()
-                $wire.executeAction(command.id)
-                return
-            }
-            if (command.type === 'clipboard') {
-                const text = command.text ?? ''
-                const markCopied = () => {
-                    this.copiedId = command.id
-                    setTimeout(() => { this.copiedId = null; this.closePalette() }, 1000)
-                }
-                if (navigator.clipboard) {
-                    navigator.clipboard.writeText(text).then(markCopied).catch(() => {
-                        this.copyFallback(text)
-                        markCopied()
-                    })
-                } else {
-                    this.copyFallback(text)
-                    markCopied()
-                }
-                return
-            }
-            if (command.type === 'recent') { this.applyRecentSearch(command.term); return }
-            if (command.type === 'clear') { this.clearRecentSearches(); return }
-            if (term) this.addRecentSearch(term)
-            this.closePalette()
-            if (!command.url) return
-            const destination = new URL(command.url, window.location.origin)
-            if (window.Livewire?.navigate && destination.origin === window.location.origin && !command.id?.startsWith('panel.')) {
-                window.Livewire.navigate(`${destination.pathname}${destination.search}${destination.hash}`)
-                return
-            }
-            window.location.href = destination.toString()
-        },
-        executeActiveCommand() {
-            const command = JSON.parse(
-                this.$refs.omnisearchContent
-                    ?.querySelector(`[data-command-index='${this.activeIndex}']`)
-                    ?.dataset.command ?? 'null'
-            )
-            this.execute(command)
-        },
-    }"
+    })"
     x-on:keydown.window="handleKeydown($event)"
     x-on:keydown.window.prevent.escape="open ? closePalette() : null"
     x-on:keydown.window.prevent.arrow-down="open ? moveSelection(1) : null"
@@ -282,7 +70,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                         aria-expanded="true"
                         aria-autocomplete="list"
                         aria-controls="omnisearch-listbox"
-                        :aria-activedescendant="'omnisearch-item-' + activeIndex"
+                        :aria-activedescendant="activeKey ? 'omnisearch-item-' + activeKey : null"
                         aria-label="{{ config('omnisearch.placeholder') ?? __('omnisearch::omnisearch.placeholder') }}"
                         wire:model.live.debounce.150ms="search"
                         x-on:input="searchQuery = $event.target.value"
@@ -315,15 +103,15 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                     @foreach ($panels as $panel)
                                         <button
                                             type="button"
-                                            data-command-index="{{ $itemIndex }}"
-                                            id="omnisearch-item-{{ $itemIndex }}"
+                                            data-command-key="top-{{ $itemIndex }}"
+                                            id="omnisearch-item-top-{{ $itemIndex }}"
                                             role="option"
-                                            :aria-selected="activeIndex === {{ $itemIndex }}"
+                                            :aria-selected="activeKey === 'top-{{ $itemIndex }}'"
                                             data-command='@json($panel)'
-                                            x-on:mouseenter="setActiveIndex({{ $itemIndex }})"
+                                            x-on:mouseenter="setActiveKey('top-{{ $itemIndex }}')"
                                             x-on:click="execute(JSON.parse($el.dataset.command))"
                                             class="omnisearch-chip"
-                                            :class="{ 'active': activeIndex === {{ $itemIndex }} }"
+                                            :class="{ 'active': activeKey === 'top-{{ $itemIndex }}' }"
                                         >
                                             <span class="omnisearch-chip-icon">
                                                 <x-dynamic-component :component="$panel['icon']" style="width:14px;height:14px" />
@@ -340,15 +128,15 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                     @foreach ($actions as $action)
                                         <button
                                             type="button"
-                                            data-command-index="{{ $itemIndex }}"
-                                            id="omnisearch-item-{{ $itemIndex }}"
+                                            data-command-key="top-{{ $itemIndex }}"
+                                            id="omnisearch-item-top-{{ $itemIndex }}"
                                             role="option"
-                                            :aria-selected="activeIndex === {{ $itemIndex }}"
+                                            :aria-selected="activeKey === 'top-{{ $itemIndex }}'"
                                             data-command='@json($action)'
-                                            x-on:mouseenter="setActiveIndex({{ $itemIndex }})"
+                                            x-on:mouseenter="setActiveKey('top-{{ $itemIndex }}')"
                                             x-on:click="execute(JSON.parse($el.dataset.command))"
                                             class="omnisearch-chip"
-                                            :class="{ 'active': activeIndex === {{ $itemIndex }} }"
+                                            :class="{ 'active': activeKey === 'top-{{ $itemIndex }}' }"
                                         >
                                             <span class="omnisearch-chip-icon">
                                                 <x-dynamic-component :component="$action['icon']" style="width:14px;height:14px" />
@@ -370,28 +158,28 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                 <span class="omnisearch-group-label">{{ config('omnisearch.recent_searches.label') ?? __('omnisearch::omnisearch.recent') }}</span>
                                 <button
                                     type="button"
-                                    :data-command-index="topbarCount + 200"
-                                    :id="'omnisearch-item-' + (topbarCount + 200)"
+                                    data-command-key="recent-clear"
+                                    id="omnisearch-item-recent-clear"
                                     role="option"
-                                    :aria-selected="activeIndex === topbarCount + 200"
+                                    :aria-selected="activeKey === 'recent-clear'"
                                     :data-command="JSON.stringify({ type: 'clear' })"
-                                    x-on:mouseenter="setActiveIndex(topbarCount + 200)"
+                                    x-on:mouseenter="setActiveKey('recent-clear')"
                                     x-on:click="clearRecentSearches()"
                                     class="omnisearch-recent-clear"
-                                    :class="{ 'active': activeIndex === topbarCount + 200 }"
+                                    :class="{ 'active': activeKey === 'recent-clear' }"
                                 >{{ __('omnisearch::omnisearch.clear') }}</button>
                             </div>
                             <div class="omnisearch-recent-list">
                                 <template x-for="(term, idx) in recentSearches" :key="term">
-                                    <div class="omnisearch-recent-item" :class="{ 'active': activeIndex === topbarCount + 100 + idx }">
+                                    <div class="omnisearch-recent-item" :class="{ 'active': activeKey === 'recent-' + idx }">
                                         <button
                                             type="button"
-                                            :data-command-index="topbarCount + 100 + idx"
-                                            :id="'omnisearch-item-' + (topbarCount + 100 + idx)"
+                                            :data-command-key="'recent-' + idx"
+                                            :id="'omnisearch-item-recent-' + idx"
                                             role="option"
-                                            :aria-selected="activeIndex === topbarCount + 100 + idx"
+                                            :aria-selected="activeKey === 'recent-' + idx"
                                             :data-command="JSON.stringify({ type: 'recent', term: term })"
-                                            x-on:mouseenter="setActiveIndex(topbarCount + 100 + idx)"
+                                            x-on:mouseenter="setActiveKey('recent-' + idx)"
                                             x-on:click="applyRecentSearch(term)"
                                             class="omnisearch-recent-term"
                                         >
@@ -422,15 +210,15 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                         <template x-for="(action, idx) in pageActions" :key="action.id">
                                             <button
                                                 type="button"
-                                                :data-command-index="topbarCount + idx"
-                                                :id="'omnisearch-item-' + (topbarCount + idx)"
+                                                :data-command-key="'page-' + idx"
+                                                :id="'omnisearch-item-page-' + idx"
                                                 role="option"
-                                                :aria-selected="activeIndex === topbarCount + idx"
+                                                :aria-selected="activeKey === 'page-' + idx"
                                                 :data-command="JSON.stringify(action)"
-                                                x-on:mouseenter="setActiveIndex(topbarCount + idx)"
+                                                x-on:mouseenter="setActiveKey('page-' + idx)"
                                                 x-on:click="execute(action)"
                                                 class="omnisearch-item"
-                                                :class="{ 'active': activeIndex === topbarCount + idx }"
+                                                :class="{ 'active': activeKey === 'page-' + idx }"
                                             >
                                                 <div class="omnisearch-item-icon-wrap">
                                                     <span class="omnisearch-item-icon" x-html="action.iconHtml || ''"></span>
@@ -452,7 +240,6 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                         </template>
 
                         @php($groupedItems = collect($items)->groupBy('group'))
-                        @php($groupedOffset = count($panels) + count($actions) + 1000)
                         @php($groupedIdx = 0)
 
                         @if ($groupedItems->isEmpty())
@@ -491,15 +278,15 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                             @foreach ($groupItems as $item)
                                                 <button
                                                     type="button"
-                                                    data-command-index="{{ $groupedOffset + $groupedIdx }}"
-                                                    id="omnisearch-item-{{ $groupedOffset + $groupedIdx }}"
+                                                    data-command-key="item-{{ $groupedIdx }}"
+                                                    id="omnisearch-item-item-{{ $groupedIdx }}"
                                                     role="option"
-                                                    :aria-selected="activeIndex === {{ $groupedOffset + $groupedIdx }}"
+                                                    :aria-selected="activeKey === 'item-{{ $groupedIdx }}'"
                                                     data-command='@json($item)'
-                                                    x-on:mouseenter="setActiveIndex({{ $groupedOffset + $groupedIdx }})"
+                                                    x-on:mouseenter="setActiveKey('item-{{ $groupedIdx }}')"
                                                     x-on:click="execute(JSON.parse($el.dataset.command))"
                                                     class="omnisearch-item"
-                                                    :class="{ 'active': activeIndex === {{ $groupedOffset + $groupedIdx }} }"
+                                                    :class="{ 'active': activeKey === 'item-{{ $groupedIdx }}' }"
                                                 >
                                                     <div class="omnisearch-item-icon-wrap">
                                                         <span class="omnisearch-item-icon">

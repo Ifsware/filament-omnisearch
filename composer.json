@@ -46,6 +46,7 @@
         "rector-dry": "vendor/bin/rector --dry-run",
         "test": "vendor/bin/phpunit",
         "test-coverage": "vendor/bin/phpunit --coverage-html coverage",
+        "test-js": "node --test tests/js/*.test.js",
         "serve": "php -S localhost:8000 -t vendor/orchestra/testbench-core/laravel/public"
     },
     "extra": {

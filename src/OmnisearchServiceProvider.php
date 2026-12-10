@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ifsware\Omnisearch;
 
 use Filament\Support\Assets\Css;
+use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
 use Ifsware\Omnisearch\Livewire\Omnisearch;
 use Livewire\Livewire;
@@ -33,6 +34,7 @@ final class OmnisearchServiceProvider extends PackageServiceProvider
 
         FilamentAsset::register([
             Css::make('omnisearch', __DIR__.'/../resources/dist/omnisearch.css'),
+            Js::make('omnisearch', __DIR__.'/../resources/dist/omnisearch.js'),
         ]);
     }
 }
