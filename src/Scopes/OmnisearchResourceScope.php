@@ -8,6 +8,8 @@ use Filament\Facades\Filament;
 use Filament\GlobalSearch\GlobalSearchResult;
 use Filament\GlobalSearch\GlobalSearchResults;
 use Filament\GlobalSearch\Providers\DefaultGlobalSearchProvider;
+use Filament\Resources\Resource;
+use Ifsware\Omnisearch\Concerns\ResolvesOmnisearchIcon;
 use Ifsware\Omnisearch\Contracts\OmnisearchScope;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\QueryException;
@@ -17,6 +19,8 @@ use Illuminate\Support\Str;
 
 final class OmnisearchResourceScope implements OmnisearchScope
 {
+    use ResolvesOmnisearchIcon;
+
     public function isActive(): bool
     {
         return true;
@@ -28,7 +32,7 @@ final class OmnisearchResourceScope implements OmnisearchScope
      */
     public function getItems(string $query, array $context): array
     {
-        if ($query === '') {
+        if ($query === '' || mb_strlen($query) < Config::integer('omnisearch.resource_min_query_length', 1)) {
             return [];
         }
 
@@ -50,6 +54,7 @@ final class OmnisearchResourceScope implements OmnisearchScope
 
         $items = [];
         $index = 0;
+        $icons = $this->resourceIconsByCategory();
 
         foreach ($results->getCategories() as $category => $categoryResults) {
             if (! is_iterable($categoryResults)) {
@@ -67,7 +72,7 @@ final class OmnisearchResourceScope implements OmnisearchScope
                     'group' => (string) $category,
                     'title' => $this->normalizeText($result->title),
                     'subtitle' => $this->formatSubtitle($result),
-                    'icon' => 'heroicon-o-magnifying-glass',
+                    'icon' => $icons[(string) $category] ?? 'heroicon-o-magnifying-glass',
                     'keywords' => [(string) $category],
                     'url' => $result->url,
                     'preview' => $this->buildPreview($result),
@@ -78,6 +83,26 @@ final class OmnisearchResourceScope implements OmnisearchScope
         }
 
         return array_slice($items, 0, Config::integer('omnisearch.max_results', 50));
+    }
+
+    /**
+     * Global search categories are named after each resource's plural model label.
+     *
+     * @return array<string, string>
+     */
+    private function resourceIconsByCategory(): array
+    {
+        $icons = [];
+
+        foreach (Filament::getResources() as $resource) {
+            if (! is_subclass_of($resource, Resource::class)) {
+                continue;
+            }
+
+            $icons[$resource::getPluralModelLabel()] ??= $this->resolveIconName($resource::getNavigationIcon(), 'heroicon-o-magnifying-glass');
+        }
+
+        return $icons;
     }
 
     private function normalizeText(string|Htmlable $value): string

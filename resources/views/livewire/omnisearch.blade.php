@@ -34,9 +34,12 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
         itemShortcuts: [],
         isFirstNavigation: true,
         topbarCount: {{ count($panels) + count($actions) }},
-        recentSearches: JSON.parse(localStorage.getItem('omnisearch-recent') || '[]'),
+        recentSearchesKey: @js($recentSearchesKey),
+        recentSearches: JSON.parse(localStorage.getItem(@js($recentSearchesKey)) || '[]'),
         renderedSearch: '',
         init() {
+            // Recent searches used to share one key between every user of the browser
+            localStorage.removeItem('omnisearch-recent')
             $wire.$hook('morphed', () => this.$nextTick(() => this.afterRender()))
         },
         afterRender() {
@@ -65,15 +68,15 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
         addRecentSearch(term) {
             if (!this.recentSearchesEnabled || !term.trim()) return
             this.recentSearches = [term, ...this.recentSearches.filter(s => s !== term)].slice(0, @js(config('omnisearch.recent_searches.max', 5)))
-            localStorage.setItem('omnisearch-recent', JSON.stringify(this.recentSearches))
+            localStorage.setItem(this.recentSearchesKey, JSON.stringify(this.recentSearches))
         },
         removeRecentSearch(term) {
             this.recentSearches = this.recentSearches.filter(s => s !== term)
-            localStorage.setItem('omnisearch-recent', JSON.stringify(this.recentSearches))
+            localStorage.setItem(this.recentSearchesKey, JSON.stringify(this.recentSearches))
         },
         clearRecentSearches() {
             this.recentSearches = []
-            localStorage.removeItem('omnisearch-recent')
+            localStorage.removeItem(this.recentSearchesKey)
         },
         applyRecentSearch(term) {
             $wire.set('search', term)
@@ -504,7 +507,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                                         </span>
                                                     </div>
                                                     <div class="omnisearch-item-body">
-                                                        <div class="omnisearch-item-title">{{ $item['title'] }}</div>
+                                                        <div class="omnisearch-item-title">{{ \Ifsware\Omnisearch\OmnisearchFuzzyMatcher::highlight($search, $item['title']) }}</div>
                                                         <div class="omnisearch-item-subtitle">{{ $item['subtitle'] }}</div>
                                                     </div>
                                                     <div class="omnisearch-item-meta">

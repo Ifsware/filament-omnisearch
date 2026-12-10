@@ -19,7 +19,7 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 - **Recent Searches** — Persisted per-browser with configurable toggle
 - **Page Actions** — Auto-detect Create/List actions; discoverable from any page via search
 - **Dark Mode** — Follows Filament's theme automatically
-- **Fuzzy Search** — Smart matching with keyword support
+- **Fuzzy Search** — Smart matching with keyword support; the matched part of each result title is highlighted. A one letter query only matches the start of a word, and scattered letters match from three letters on
 - **Multilingual** — Built-in translations for English, Indonesian, and Dutch
 
 ## Requirements
@@ -78,6 +78,8 @@ Searches **records** across all resources that have Filament's global search ena
 - `$recordTitleAttribute` — the column used as the result title
 - `getGlobalSearchResultDetails()` — method override returning fields shown in the subtitle and preview panel
 - A custom `getGlobalSearchResults()` implementation
+
+Records are only searched once the query has at least `resource_min_query_length` characters (default `1`). Raise it to `2` to stop a one letter query from hitting the database.
 
 **Minimal example** — make a resource record searchable:
 
@@ -423,6 +425,9 @@ return [
 
     // Maximum number of results returned across all scopes
     'max_results' => 50,
+
+    // Minimum query length before resource records are searched in the database
+    'resource_min_query_length' => 1,
 
     // Keyboard shortcut to open the palette (mod = Cmd on Mac, Ctrl on Windows/Linux)
     'shortcut' => 'mod+k',

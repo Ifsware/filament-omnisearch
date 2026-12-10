@@ -26,6 +26,9 @@
     --omnisearch-active-border:       rgba(255, 255, 255, 0.2);
     --omnisearch-active-icon-bg:      rgba(255, 255, 255, 0.1);
 
+    /* Matched part of a result title */
+    --omnisearch-highlight-bg:        rgba(250, 204, 21, 0.35);
+
     /* Text — uses Filament gray scale */
     --omnisearch-text:             var(--gray-950, #0f172a);
     --omnisearch-text-muted:       var(--gray-500, #64748b);
@@ -485,6 +488,11 @@
     color: var(--omnisearch-text);
 }
 .omnisearch-item.active .omnisearch-item-title { color: var(--omnisearch-active-text); }
+.omnisearch-item-title mark {
+    background: var(--omnisearch-highlight-bg);
+    color: inherit;
+    border-radius: 0.125rem;
+}
 .omnisearch-item-subtitle {
     font-size: 0.875rem;
     white-space: nowrap;

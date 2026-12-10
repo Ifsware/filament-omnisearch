@@ -56,7 +56,6 @@ final class OmnisearchPageActionsScope implements OmnisearchScope
                         'icon' => 'heroicon-o-list-bullet',
                         'keywords' => ['list', 'index', strtolower($resourceClass::getPluralModelLabel()), strtolower($resourceClass::getModelLabel())],
                         'url' => $resourceClass::getUrl('index'),
-                        'iconHtml' => rescue(fn (): string => Blade::render('<x-heroicon-o-list-bullet style="width:20px;height:20px" />'), ''),
                     ];
                 }
             } catch (Throwable) {
@@ -73,7 +72,6 @@ final class OmnisearchPageActionsScope implements OmnisearchScope
                         'icon' => 'heroicon-o-plus-circle',
                         'keywords' => ['create', 'new', 'add', strtolower($resourceClass::getModelLabel())],
                         'url' => $resourceClass::getUrl('create'),
-                        'iconHtml' => rescue(fn (): string => Blade::render('<x-heroicon-o-plus-circle style="width:20px;height:20px" />'), ''),
                     ];
                 }
             } catch (Throwable) {
@@ -105,11 +103,36 @@ final class OmnisearchPageActionsScope implements OmnisearchScope
             }
         }
 
-        /** @var list<array{id: string, type: 'url'|'modal'|'action', group: string, title: string, subtitle: string, icon: string, keywords: array<int, string>, url?: string, modalId?: string, action?: callable, shortcut?: string}> $items */
-        return array_values(array_filter(
+        /** @var list<array{id: string, type: 'url'|'modal'|'action', group: string, title: string, subtitle: string, icon: string, keywords: array<int, string>, url?: string, modalId?: string, action?: callable, shortcut?: string, iconHtml?: string}> $items */
+        $matched = array_values(array_filter(
             $items,
             fn (array $item): bool => $this->matchesQuery($item, $query),
         ));
+
+        return $this->withIconHtml($matched);
+    }
+
+    /**
+     * Render icons only for the items that matched, and each distinct icon only once.
+     *
+     * @param  list<array{id: string, type: 'url'|'modal'|'action', group: string, title: string, subtitle: string, icon: string, keywords: array<int, string>, url?: string, modalId?: string, action?: callable, shortcut?: string, iconHtml?: string}>  $items
+     * @return list<array{id: string, type: 'url'|'modal'|'action', group: string, title: string, subtitle: string, icon: string, keywords: array<int, string>, url?: string, modalId?: string, action?: callable, shortcut?: string, iconHtml?: string}>
+     */
+    private function withIconHtml(array $items): array
+    {
+        $rendered = [];
+
+        foreach ($items as $index => $item) {
+            if (isset($item['iconHtml'])) {
+                continue;
+            }
+
+            $icon = $item['icon'];
+            $rendered[$icon] ??= rescue(fn (): string => Blade::render("<x-{$icon} style=\"width:20px;height:20px\" />"), '', false);
+            $items[$index]['iconHtml'] = $rendered[$icon];
+        }
+
+        return $items;
     }
 
     /**

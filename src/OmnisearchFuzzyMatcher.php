@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ifsware\Omnisearch;
 
+use Illuminate\Support\HtmlString;
+
 final class OmnisearchFuzzyMatcher
 {
     /**
@@ -28,8 +30,10 @@ final class OmnisearchFuzzyMatcher
             return 90;
         }
 
-        // Contains exact query
-        if (str_contains($text, $query)) {
+        $length = mb_strlen($query);
+
+        // Contains exact query; a single character only counts at the start of a word below
+        if ($length >= 2 && str_contains($text, $query)) {
             return 80;
         }
 
@@ -42,8 +46,13 @@ final class OmnisearchFuzzyMatcher
         }
 
         // Every query word is contained anywhere in text
-        if ($queryWords !== [] && self::allWordsContained($queryWords, $text)) {
+        if ($length >= 2 && $queryWords !== [] && self::allWordsContained($queryWords, $text)) {
             return 60;
+        }
+
+        // Scattered letters match far too much for short queries
+        if ($length < 3) {
+            return 0;
         }
 
         // Full query is a subsequence of text
@@ -62,6 +71,75 @@ final class OmnisearchFuzzyMatcher
     public static function matches(string $query, string $text): bool
     {
         return self::score($query, $text) > 0;
+    }
+
+    /**
+     * Escape $text and wrap the parts that match $query in <mark>.
+     */
+    public static function highlight(string $query, string $text): HtmlString
+    {
+        $query = mb_strtolower(mb_trim($query));
+        $lowerText = mb_strtolower($text);
+
+        if ($query === '' || mb_strlen($lowerText) !== mb_strlen($text)) {
+            return new HtmlString(e($text));
+        }
+
+        $ranges = [];
+        $whole = self::findMatch($query, $lowerText);
+
+        if ($whole !== null) {
+            $ranges[] = [$whole, $whole + mb_strlen($query)];
+        } else {
+            foreach (preg_split('/\s+/u', $query, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+                $position = self::findMatch($word, $lowerText);
+
+                if ($position !== null) {
+                    $ranges[] = [$position, $position + mb_strlen($word)];
+                }
+            }
+        }
+
+        if ($ranges === []) {
+            return new HtmlString(e($text));
+        }
+
+        usort($ranges, fn (array $a, array $b): int => $a[0] <=> $b[0]);
+
+        $html = '';
+        $cursor = 0;
+
+        foreach ($ranges as [$start, $end]) {
+            if ($start < $cursor) {
+                continue;
+            }
+
+            $html .= e(mb_substr($text, $cursor, $start - $cursor));
+            $html .= '<mark>'.e(mb_substr($text, $start, $end - $start)).'</mark>';
+            $cursor = $end;
+        }
+
+        return new HtmlString($html.e(mb_substr($text, $cursor)));
+    }
+
+    /**
+     * Position of $needle in $haystack, preferring the start of a word. A single character only matches there.
+     */
+    private static function findMatch(string $needle, string $haystack): ?int
+    {
+        $offset = 0;
+        $first = null;
+
+        while (($position = mb_strpos($haystack, $needle, $offset)) !== false) {
+            if ($position === 0 || preg_match('/[\s\-_]/u', mb_substr($haystack, $position - 1, 1)) === 1) {
+                return $position;
+            }
+
+            $first ??= $position;
+            $offset = $position + 1;
+        }
+
+        return mb_strlen($needle) >= 2 ? $first : null;
     }
 
     /**
