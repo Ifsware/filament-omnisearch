@@ -573,7 +573,12 @@
 
 /* ─── Mobile ──────────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
-    .omnisearch-card-body { flex-direction: column; }
+    .omnisearch-modal { top: 1rem; }
+    .omnisearch-card-body {
+        flex-direction: column;
+        max-height: calc(100vh - 9rem);
+        max-height: calc(100dvh - 9rem);
+    }
     .omnisearch-card-main { min-height: 0; }
     .omnisearch-preview-panel {
         width: auto;
@@ -584,4 +589,11 @@
         gap: 0.75rem;
     }
     .omnisearch-preview-header { padding-bottom: 0.625rem; }
+}
+
+/* Touch screens have no keyboard to use the footer shortcuts with */
+@media (hover: none) and (pointer: coarse) {
+    .omnisearch-footer-shortcuts { display: none; }
+    .omnisearch-footer { justify-content: flex-end; }
+    .omnisearch-footer:has(> .omnisearch-footer-shortcuts:only-child) { display: none; }
 }
