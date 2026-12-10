@@ -26,6 +26,10 @@ final class OmnisearchActionScope implements OmnisearchScope
         $actions = [];
 
         foreach (app(OmnisearchManager::class)->getActions() as $action) {
+            if (! $action->isVisible()) {
+                continue;
+            }
+
             $actions[] = $action->toArray();
         }
 

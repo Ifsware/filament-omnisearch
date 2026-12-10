@@ -80,6 +80,35 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         $this->assertStringContainsString('id="omnisearch-item-0"', $html);
     }
 
+    public function test_hidden_actions_are_left_out_of_the_action_scope(): void
+    {
+        app(OmnisearchManager::class)->registerActions([
+            OmnisearchAction::make('visible-action')->title('Visible Action'),
+            OmnisearchAction::make('hidden-action')->title('Hidden Action')->visible(fn (): bool => false),
+        ]);
+
+        $items = (new OmnisearchActionScope)->getItems('', []);
+
+        $this->assertSame(['visible-action'], array_column($items, 'id'));
+    }
+
+    public function test_hidden_actions_do_not_execute(): void
+    {
+        $executed = false;
+
+        app(OmnisearchManager::class)->registerAction(
+            OmnisearchAction::make('hidden-action')
+                ->visible(false)
+                ->action(function () use (&$executed): void {
+                    $executed = true;
+                })
+        );
+
+        (new Omnisearch)->executeAction('hidden-action');
+
+        $this->assertFalse($executed);
+    }
+
     public function test_render_includes_preview_in_data_command(): void
     {
         config(['omnisearch.scopes' => [

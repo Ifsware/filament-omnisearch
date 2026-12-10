@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ifsware\Omnisearch;
 
+use Closure;
 use Ifsware\Omnisearch\Concerns\TransConfig;
 
 final class OmnisearchAction
@@ -38,6 +39,8 @@ final class OmnisearchAction
 
     /** @var callable|null */
     protected mixed $handler = null;
+
+    protected bool|Closure $visible = true;
 
     public function __construct(protected readonly string $id) {}
 
@@ -109,6 +112,18 @@ final class OmnisearchAction
         return $this;
     }
 
+    public function visible(bool|Closure $condition): static
+    {
+        $this->visible = $condition;
+
+        return $this;
+    }
+
+    public function isVisible(): bool
+    {
+        return (bool) value($this->visible);
+    }
+
     public function clipboard(string $text): static
     {
         $this->type = 'clipboard';
@@ -119,7 +134,7 @@ final class OmnisearchAction
 
     public function execute(): void
     {
-        if ($this->handler !== null) {
+        if ($this->handler !== null && $this->isVisible()) {
             call_user_func($this->handler);
         }
     }

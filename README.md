@@ -209,6 +209,7 @@ OmnisearchPlugin::make()
             ->icon('heroicon-o-trash')
             ->keywords(['cache', 'clear', 'flush'])
             ->shortcut('mod+shift+c')
+            ->visible(fn () => auth()->user()?->isAdmin() ?? false)
             ->action(fn () => \Artisan::call('cache:clear')),
 
         OmnisearchAction::make('go-profile')
@@ -231,6 +232,7 @@ OmnisearchPlugin::make()
 | `keywords(array)` | Extra words used for fuzzy matching |
 | `shortcut(string)` | Keyboard shortcut — shown as a badge in the result **and** registered as an active hotkey (see [Keyboard Shortcuts](#keyboard-shortcuts)) |
 | `action(callable)` | PHP callable invoked when the action is executed |
+| `visible(bool\|Closure)` | Show the action only when the condition is true. Hidden actions are left out of the palette and refuse to execute |
 
 ---
 

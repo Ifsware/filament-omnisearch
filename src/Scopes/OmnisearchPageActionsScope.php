@@ -46,32 +46,36 @@ final class OmnisearchPageActionsScope implements OmnisearchScope
             }
 
             try {
-                $items[] = [
-                    'id' => 'page.index.'.$resourceClass::getSlug(),
-                    'type' => 'url',
-                    'group' => $group,
-                    'title' => $resourceClass::getPluralModelLabel(),
-                    'subtitle' => __('omnisearch::omnisearch.go_to_list', ['resource' => strtolower($resourceClass::getPluralModelLabel())]),
-                    'icon' => 'heroicon-o-list-bullet',
-                    'keywords' => ['list', 'index', strtolower($resourceClass::getPluralModelLabel()), strtolower($resourceClass::getModelLabel())],
-                    'url' => $resourceClass::getUrl('index'),
-                    'iconHtml' => rescue(fn (): string => Blade::render('<x-heroicon-o-list-bullet style="width:20px;height:20px" />'), ''),
-                ];
+                if ($resourceClass::canViewAny()) {
+                    $items[] = [
+                        'id' => 'page.index.'.$resourceClass::getSlug(),
+                        'type' => 'url',
+                        'group' => $group,
+                        'title' => $resourceClass::getPluralModelLabel(),
+                        'subtitle' => __('omnisearch::omnisearch.go_to_list', ['resource' => strtolower($resourceClass::getPluralModelLabel())]),
+                        'icon' => 'heroicon-o-list-bullet',
+                        'keywords' => ['list', 'index', strtolower($resourceClass::getPluralModelLabel()), strtolower($resourceClass::getModelLabel())],
+                        'url' => $resourceClass::getUrl('index'),
+                        'iconHtml' => rescue(fn (): string => Blade::render('<x-heroicon-o-list-bullet style="width:20px;height:20px" />'), ''),
+                    ];
+                }
             } catch (Throwable) {
             }
 
             try {
-                $items[] = [
-                    'id' => 'page.create.'.$resourceClass::getSlug(),
-                    'type' => 'url',
-                    'group' => $group,
-                    'title' => __('omnisearch::omnisearch.create_resource', ['resource' => $resourceClass::getModelLabel()]),
-                    'subtitle' => __('omnisearch::omnisearch.add_new_resource', ['resource' => strtolower($resourceClass::getModelLabel())]),
-                    'icon' => 'heroicon-o-plus-circle',
-                    'keywords' => ['create', 'new', 'add', strtolower($resourceClass::getModelLabel())],
-                    'url' => $resourceClass::getUrl('create'),
-                    'iconHtml' => rescue(fn (): string => Blade::render('<x-heroicon-o-plus-circle style="width:20px;height:20px" />'), ''),
-                ];
+                if ($resourceClass::canCreate()) {
+                    $items[] = [
+                        'id' => 'page.create.'.$resourceClass::getSlug(),
+                        'type' => 'url',
+                        'group' => $group,
+                        'title' => __('omnisearch::omnisearch.create_resource', ['resource' => $resourceClass::getModelLabel()]),
+                        'subtitle' => __('omnisearch::omnisearch.add_new_resource', ['resource' => strtolower($resourceClass::getModelLabel())]),
+                        'icon' => 'heroicon-o-plus-circle',
+                        'keywords' => ['create', 'new', 'add', strtolower($resourceClass::getModelLabel())],
+                        'url' => $resourceClass::getUrl('create'),
+                        'iconHtml' => rescue(fn (): string => Blade::render('<x-heroicon-o-plus-circle style="width:20px;height:20px" />'), ''),
+                    ];
+                }
             } catch (Throwable) {
             }
 

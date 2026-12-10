@@ -68,30 +68,34 @@ trait HasOmnisearchPageActions
 
         // Auto-detect "Create" action
         try {
-            $auto[] = $this->buildPageAction(
-                id: 'page.create',
-                group: $group,
-                title: __('omnisearch::omnisearch.create_resource', ['resource' => $resource::getModelLabel()]),
-                subtitle: __('omnisearch::omnisearch.add_new_resource', ['resource' => strtolower($resource::getModelLabel())]),
-                icon: 'heroicon-o-plus-circle',
-                keywords: ['create', 'new', 'add', strtolower($resource::getModelLabel())],
-                url: $resource::getUrl('create'),
-            );
+            if ($resource::canCreate()) {
+                $auto[] = $this->buildPageAction(
+                    id: 'page.create',
+                    group: $group,
+                    title: __('omnisearch::omnisearch.create_resource', ['resource' => $resource::getModelLabel()]),
+                    subtitle: __('omnisearch::omnisearch.add_new_resource', ['resource' => strtolower($resource::getModelLabel())]),
+                    icon: 'heroicon-o-plus-circle',
+                    keywords: ['create', 'new', 'add', strtolower($resource::getModelLabel())],
+                    url: $resource::getUrl('create'),
+                );
+            }
         } catch (Throwable) {
             // Resource does not have a create page
         }
 
         // Auto-detect "List" action (useful on edit/view pages)
         try {
-            $auto[] = $this->buildPageAction(
-                id: 'page.index',
-                group: $group,
-                title: $resource::getPluralModelLabel(),
-                subtitle: __('omnisearch::omnisearch.go_to_list', ['resource' => strtolower($resource::getPluralModelLabel())]),
-                icon: 'heroicon-o-list-bullet',
-                keywords: ['list', 'index', 'back', strtolower($resource::getPluralModelLabel())],
-                url: $resource::getUrl('index'),
-            );
+            if ($resource::canViewAny()) {
+                $auto[] = $this->buildPageAction(
+                    id: 'page.index',
+                    group: $group,
+                    title: $resource::getPluralModelLabel(),
+                    subtitle: __('omnisearch::omnisearch.go_to_list', ['resource' => strtolower($resource::getPluralModelLabel())]),
+                    icon: 'heroicon-o-list-bullet',
+                    keywords: ['list', 'index', 'back', strtolower($resource::getPluralModelLabel())],
+                    url: $resource::getUrl('index'),
+                );
+            }
         } catch (Throwable) {
             // Resource does not have an index page
         }
