@@ -8,6 +8,7 @@ use Filament\Facades\Filament;
 use Ifsware\Omnisearch\Concerns\HasOmnisearchScopes;
 use Ifsware\Omnisearch\Contracts\OmnisearchScope;
 use Ifsware\Omnisearch\OmnisearchManager;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Config;
 use Livewire\Component;
@@ -62,6 +63,18 @@ final class Omnisearch extends Component
             'panels' => $panels,
             'search' => $query,
             'hasMore' => false,
+            'recentSearchesKey' => $this->recentSearchesKey($context['panelId'], $context['user']),
         ]);
+    }
+
+    /**
+     * Keep recent searches apart for every panel and user sharing a browser.
+     */
+    private function recentSearchesKey(?string $panelId, mixed $user): string
+    {
+        $identifier = $user instanceof Authenticatable ? $user->getAuthIdentifier() : null;
+        $userKey = is_scalar($identifier) ? (string) $identifier : 'guest';
+
+        return 'omnisearch-recent.'.($panelId ?? 'default').'.'.$userKey;
     }
 }

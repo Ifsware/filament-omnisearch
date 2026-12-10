@@ -15,6 +15,7 @@ use Ifsware\Omnisearch\Scopes\OmnisearchResourceScope;
 use Ifsware\Omnisearch\Tests\Stubs\PreviewScopeStub;
 use Ifsware\Omnisearch\Tests\Stubs\RecordingGlobalSearchProviderStub;
 use Ifsware\Omnisearch\Tests\Stubs\TestScopeStub;
+use Illuminate\Auth\GenericUser;
 
 final class OmnisearchScopeTest extends TestbenchTestCase
 {
@@ -125,6 +126,18 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         (new OmnisearchResourceScope)->getItems('abc', []);
 
         $this->assertSame(['abc'], RecordingGlobalSearchProviderStub::$queries);
+    }
+
+    public function test_recent_searches_are_stored_per_panel_and_user(): void
+    {
+        $panel = Panel::make()->id('admin')->default();
+        Filament::registerPanel($panel);
+        Filament::setCurrentPanel($panel);
+        $this->actingAs(new GenericUser(['id' => 42]));
+
+        $html = (new Omnisearch)->render()->render();
+
+        $this->assertStringContainsString('omnisearch-recent.admin.42', $html);
     }
 
     public function test_render_includes_preview_in_data_command(): void
