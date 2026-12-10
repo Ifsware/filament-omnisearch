@@ -60,10 +60,12 @@ final class OmnisearchPageActionsScopeTest extends TestbenchTestCase
 
     public function test_page_actions_are_listed_when_the_user_is_allowed(): void
     {
-        $ids = array_column((new OmnisearchPageActionsScope)->getItems('widget', []), 'id');
+        $items = (new OmnisearchPageActionsScope)->getItems('widget', []);
+        $ids = array_column($items, 'id');
 
         $this->assertContains('page.index.widgets', $ids);
         $this->assertContains('page.create.widgets', $ids);
+        $this->assertStringContainsString('<svg', $items[0]['iconHtml'] ?? '');
     }
 
     public function test_page_actions_the_user_is_not_allowed_to_open_are_left_out(): void
