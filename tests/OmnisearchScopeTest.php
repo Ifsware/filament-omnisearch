@@ -119,7 +119,7 @@ final class OmnisearchScopeTest extends TestbenchTestCase
     public function test_a_guest_cannot_execute_a_registered_action(): void
     {
         app(OmnisearchManager::class)->registerAction(
-            OmnisearchAction::make('guest-action')->action(fn () => $this->fail('Guests must not run actions')),
+            OmnisearchAction::make('guest-action')->action(fn (): never => $this->fail('Guests must not run actions')),
         );
 
         $this->expectException(HttpException::class);
@@ -136,7 +136,7 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         $this->actingAs(new GenericUser(['id' => 1]), 'web');
 
         app(OmnisearchManager::class)->registerAction(
-            OmnisearchAction::make('staff-action')->action(fn () => $this->fail('The staff guard must be authenticated')),
+            OmnisearchAction::make('staff-action')->action(fn (): never => $this->fail('The staff guard must be authenticated')),
         );
 
         $this->expectException(HttpException::class);
