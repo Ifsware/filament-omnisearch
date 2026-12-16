@@ -20,16 +20,10 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
         recentSearchesKey: @js($recentSearchesKey),
     })"
     x-on:keydown.window="handleKeydown($event)"
-    x-on:keydown.window.prevent.escape="open ? closePalette() : null"
-    x-on:keydown.window.prevent.arrow-down="open ? moveSelection(1) : null"
-    x-on:keydown.window.prevent.arrow-up="open ? moveSelection(-1) : null"
-    x-on:keydown.window.arrow-left="if (open && (!searchQuery || isTopbarActive())) { $event.preventDefault(); moveTopbar(-1) }"
-    x-on:keydown.window.arrow-right="if (open && (!searchQuery || isTopbarActive())) { $event.preventDefault(); moveTopbar(1) }"
-    x-on:keydown.window.enter="if (open) { $event.preventDefault(); executeActiveCommand() }"
-    x-on:open-omnisearch.window="openPalette()"
-    x-on:omnisearch-page-actions.window="pageActions = $event.detail.actions ?? []; $nextTick(() => rebuildItemShortcuts())"
-    x-on:livewire:navigated.window="if (isFirstNavigation) { isFirstNavigation = false } else { closePalette(); pageActions = [] }"
-    x-effect="document.body.style.overflow = open ? 'hidden' : ''; updatePreview()"
+    x-on:open-omnisearch.window="openPalette($event.detail?.trigger)"
+    x-on:omnisearch-page-actions.window="pageActions = $event.detail.actions ?? []"
+    x-on:livewire:navigating.window="closePalette(false, false); pageActions = []; itemShortcuts = []"
+    x-effect="updatePreview()"
 >
     {{-- Overlay --}}
     <div
@@ -44,6 +38,8 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
     <div
         x-cloak
         x-show="open"
+        x-trap.inert.noscroll.noreturn="open"
+        x-on:keydown.escape="if (open && isUnmodifiedKey($event)) { $event.preventDefault(); $event.stopPropagation(); closePalette() }"
         x-transition:enter="omnisearch-enter"
         x-transition:enter-start="omnisearch-enter-start"
         x-transition:enter-end="omnisearch-enter-end"
@@ -52,6 +48,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
         x-transition:leave-end="omnisearch-leave-end"
         class="omnisearch-modal"
         role="dialog"
+        tabindex="-1"
         aria-modal="true"
         aria-label="{{ __('omnisearch::omnisearch.dialog_aria_label') }}"
         :class="{ 'omnisearch-modal--preview': activePreview }"
@@ -74,11 +71,16 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                         aria-label="{{ config('omnisearch.placeholder') ?? __('omnisearch::omnisearch.placeholder') }}"
                         wire:model.live.debounce.150ms="search"
                         x-on:input="searchQuery = $event.target.value"
+                        x-on:keydown.arrow-down="if (open && isUnmodifiedKey($event)) { $event.preventDefault(); moveSelection(1) }"
+                        x-on:keydown.arrow-up="if (open && isUnmodifiedKey($event)) { $event.preventDefault(); moveSelection(-1) }"
+                        x-on:keydown.arrow-left="if (open && isUnmodifiedKey($event) && (!searchQuery || isTopbarActive())) { $event.preventDefault(); moveTopbar(-1) }"
+                        x-on:keydown.arrow-right="if (open && isUnmodifiedKey($event) && (!searchQuery || isTopbarActive())) { $event.preventDefault(); moveTopbar(1) }"
+                        x-on:keydown.enter="if (open && isUnmodifiedKey($event)) { $event.preventDefault(); executeActiveCommand() }"
                         type="text"
                         placeholder="{{ config('omnisearch.placeholder') ?? __('omnisearch::omnisearch.placeholder') }}"
                         class="omnisearch-search-input"
                     />
-                    <button type="button" x-on:click="closePalette()" class="omnisearch-search-close">
+                    <button type="button" x-on:click="closePalette()" class="omnisearch-search-close" aria-label="{{ __('omnisearch::omnisearch.close_aria_label') }}">
                         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
                         </svg>
@@ -200,7 +202,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                     </template>
 
                     {{-- Results --}}
-                    <div x-ref="results" class="omnisearch-results">
+                    <div x-ref="results" data-rendered-search="{{ $renderedSearch }}" data-global-shortcuts='@json($globalShortcuts)' class="omnisearch-results">
                         {{-- Page Actions (client-side, from current page) --}}
                         <template x-if="pageActions.length > 0">
                             <div class="omnisearch-groups" style="margin-bottom: 1rem">
@@ -261,7 +263,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                         <p class="omnisearch-empty-hint">
                                             {{ __('omnisearch::omnisearch.try') }}
                                             @foreach (config('omnisearch.empty_state.suggestions', ['home', 'issue', 'metrics', 'projects']) as $suggestion)
-                                                <button type="button" wire:click="set('search', '{{ $suggestion }}')" class="omnisearch-suggestion">{{ $suggestion }}</button>{{ $loop->last ? '' : ', ' }}
+                                                <button type="button" wire:click="$set('search', @js($suggestion))" class="omnisearch-suggestion">{{ $suggestion }}</button>{{ $loop->last ? '' : ', ' }}
                                             @endforeach
                                         </p>
                                     @else
@@ -302,10 +304,10 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                                                             <span class="omnisearch-shortcut">{{ $item['shortcut'] }}</span>
                                                         @endif
                                                         @if (($item['type'] ?? '') === 'clipboard')
-                                                            <svg x-show="copiedId !== '{{ $item['id'] }}'" class="omnisearch-item-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                            <svg x-show="copiedId !== @js($item['id'])" class="omnisearch-item-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" />
                                                             </svg>
-                                                            <svg x-show="copiedId === '{{ $item['id'] }}'" x-cloak class="omnisearch-item-arrow" style="color:var(--success-600,#16a34a)" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                                            <svg x-show="copiedId === @js($item['id'])" x-cloak class="omnisearch-item-arrow" style="color:var(--success-600,#16a34a)" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                                                             </svg>
                                                         @else

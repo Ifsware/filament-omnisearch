@@ -16,6 +16,7 @@ use Ifsware\Omnisearch\Tests\Stubs\PreviewScopeStub;
 use Ifsware\Omnisearch\Tests\Stubs\RecordingGlobalSearchProviderStub;
 use Ifsware\Omnisearch\Tests\Stubs\TestScopeStub;
 use Illuminate\Auth\GenericUser;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 final class OmnisearchScopeTest extends TestbenchTestCase
 {
@@ -99,6 +100,7 @@ final class OmnisearchScopeTest extends TestbenchTestCase
 
     public function test_hidden_actions_do_not_execute(): void
     {
+        $this->actingAs(new GenericUser(['id' => 1]));
         $executed = false;
 
         app(OmnisearchManager::class)->registerAction(
@@ -112,6 +114,51 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         (new Omnisearch)->executeAction('hidden-action');
 
         $this->assertFalse($executed);
+    }
+
+    public function test_a_guest_cannot_execute_a_registered_action(): void
+    {
+        app(OmnisearchManager::class)->registerAction(
+            OmnisearchAction::make('guest-action')->action(fn () => $this->fail('Guests must not run actions')),
+        );
+
+        $this->expectException(HttpException::class);
+
+        (new Omnisearch)->executeAction('guest-action');
+    }
+
+    public function test_an_action_requires_authentication_on_the_panels_guard(): void
+    {
+        config(['auth.guards.staff' => ['driver' => 'session', 'provider' => 'users']]);
+        $panel = Panel::make()->id('staff')->default()->authGuard('staff');
+        Filament::registerPanel($panel);
+        Filament::setCurrentPanel($panel);
+        $this->actingAs(new GenericUser(['id' => 1]), 'web');
+
+        app(OmnisearchManager::class)->registerAction(
+            OmnisearchAction::make('staff-action')->action(fn () => $this->fail('The staff guard must be authenticated')),
+        );
+
+        $this->expectException(HttpException::class);
+
+        (new Omnisearch)->executeAction('staff-action');
+    }
+
+    public function test_visible_global_shortcuts_are_included_even_when_filtered_out_of_search_results(): void
+    {
+        config(['omnisearch.scopes' => [OmnisearchActionScope::class]]);
+        app(OmnisearchManager::class)->registerActions([
+            OmnisearchAction::make('visible')->title('Publish')->shortcut('mod+shift+p'),
+            OmnisearchAction::make('hidden')->title('Archive')->shortcut('mod+shift+a')->visible(false),
+        ]);
+
+        $component = new Omnisearch;
+        $component->search = 'unrelated';
+        $view = $component->render();
+
+        $this->assertSame([], $view->getData()['items']);
+        $this->assertSame(['visible'], array_column($view->getData()['globalShortcuts'], 'id'));
+        $this->assertStringContainsString('data-global-shortcuts=', $view->render());
     }
 
     public function test_resource_scope_skips_queries_shorter_than_the_minimum_length(): void
@@ -152,5 +199,17 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         $this->assertStringContainsString('Preview Item', $html);
         $this->assertStringContainsString('"preview"', $html);
         $this->assertStringContainsString('Preview Title', $html);
+    }
+
+    public function test_results_include_the_search_that_rendered_them(): void
+    {
+        config(['omnisearch.scopes' => [TestScopeStub::class]]);
+
+        $component = new Omnisearch;
+        $component->search = '  Alice & "Bob"  ';
+
+        $html = $component->render()->render();
+
+        $this->assertStringContainsString('data-rendered-search="  Alice &amp; &quot;Bob&quot;  "', $html);
     }
 }

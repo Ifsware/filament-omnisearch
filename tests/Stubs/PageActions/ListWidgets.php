@@ -12,4 +12,19 @@ final class ListWidgets extends ListRecords
     use HasOmnisearchPageActions;
 
     protected static string $resource = WidgetResource::class;
+
+    /** @return array<int, array<string, mixed>> */
+    protected function getOmnisearchActions(): array
+    {
+        return [[
+            'id' => 'manage',
+            'type' => 'url',
+            'title' => 'Manage widgets',
+            'subtitle' => '',
+            'icon' => 'heroicon-o-cog',
+            'keywords' => [],
+            'url' => '/widgets/manage',
+            'shortcut' => 'mod+shift+w',
+        ]];
+    }
 }

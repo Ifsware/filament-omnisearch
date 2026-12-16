@@ -95,6 +95,7 @@ final class OmnisearchPageActionsScope implements OmnisearchScope
 
                         $action['id'] = 'page.'.$route.'.'.$resourceClass::getSlug().'.'.$id;
                         $action['group'] = empty($action['group']) ? $group : $action['group'];
+                        unset($action['shortcut']);
 
                         $items[] = $action;
                     }

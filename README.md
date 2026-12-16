@@ -202,6 +202,8 @@ Automatically discovers **Create** and **List** actions for every resource whose
 
 Register application-level actions on the plugin using `OmnisearchAction`. Actions appear in the **Actions** group and can run any PHP callable.
 
+If you published an older configuration, include `OmnisearchActionScope::class` in `omnisearch.scopes` to enable global actions and their shortcuts.
+
 ```php
 use Ifsware\Omnisearch\OmnisearchPlugin;
 use Ifsware\Omnisearch\OmnisearchAction;

@@ -68,6 +68,14 @@ final class OmnisearchPageActionsScopeTest extends TestbenchTestCase
         $this->assertStringContainsString('<svg', $items[0]['iconHtml'] ?? '');
     }
 
+    public function test_indexed_page_actions_do_not_register_shortcuts_on_other_pages(): void
+    {
+        $items = (new OmnisearchPageActionsScope)->getItems('manage widgets', []);
+
+        $this->assertContains('Manage widgets', array_column($items, 'title'));
+        $this->assertSame([], array_column($items, 'shortcut'));
+    }
+
     public function test_page_actions_the_user_is_not_allowed_to_open_are_left_out(): void
     {
         WidgetPolicy::$canViewAny = false;
@@ -89,7 +97,8 @@ final class OmnisearchPageActionsScopeTest extends TestbenchTestCase
 
         Livewire::test(ListWidgets::class)->assertDispatched(
             'omnisearch-page-actions',
-            fn (string $event, array $params): bool => array_column($params['actions'], 'id') === ['page.index'],
+            fn (string $event, array $params): bool => array_column($params['actions'], 'id') === ['page.index', 'manage']
+                && array_column($params['actions'], 'shortcut') === ['mod+shift+w'],
         );
     }
 }

@@ -6,6 +6,7 @@ const {
     withRecentSearch,
     withoutRecentSearch,
     readRecentSearches,
+    omnisearch,
 } = require('../../resources/dist/omnisearch.js')
 
 const storage = values => ({ getItem: key => values[key] ?? null })
@@ -22,6 +23,14 @@ test('matchesShortcut requires every modifier and the key', () => {
     assert.equal(matchesShortcut({ key: 'x', metaKey: true, shiftKey: true }, 'mod+shift+c'), false)
     assert.equal(matchesShortcut({ key: 'p', altKey: true }, 'alt+p'), true)
     assert.equal(matchesShortcut({}, 'alt+p'), false)
+})
+
+test('matchesShortcut allows whitespace and rejects extra or unknown modifiers', () => {
+    assert.equal(matchesShortcut({ key: 'k', metaKey: true }, ' MOD + K '), true)
+    assert.equal(matchesShortcut({ key: 'K', metaKey: true, shiftKey: true }, 'mod+k'), false)
+    assert.equal(matchesShortcut({ key: 'k', metaKey: true, ctrlKey: true }, 'mod+k'), false)
+    assert.equal(matchesShortcut({ key: 'k', ctrlKey: true, altKey: true }, 'ctrl+k'), false)
+    assert.equal(matchesShortcut({ key: 'k' }, 'unknown+k'), false)
 })
 
 test('nextPosition wraps around both ends', () => {
@@ -51,4 +60,130 @@ test('readRecentSearches ignores missing or broken data', () => {
     assert.deepEqual(readRecentSearches(storage({ key: '{broken' }), 'key'), [])
     assert.deepEqual(readRecentSearches(storage({ key: '{"a":1}' }), 'key'), [])
     assert.deepEqual(readRecentSearches(storage({ key: '["a",1]' }), 'key'), ['a'])
+})
+
+test('Enter only executes a selection rendered for the current input', t => {
+    const palette = omnisearch({})
+    const command = { type: 'action', id: 'previous' }
+    const result = { dataset: { commandKey: 'item-0', command: JSON.stringify(command) } }
+    palette.$refs = {
+        input: { value: 'new search' },
+        results: { dataset: { renderedSearch: 'previous search' } },
+        omnisearchContent: { querySelectorAll: () => [result] },
+    }
+    palette.activeKey = 'item-0'
+    const execute = t.mock.method(palette, 'execute', () => {})
+
+    palette.executeActiveCommand()
+    assert.equal(execute.mock.callCount(), 0)
+
+    const newCommand = { type: 'action', id: 'new' }
+    result.dataset.command = JSON.stringify(newCommand)
+    palette.$refs.results.dataset.renderedSearch = ' new search '
+    palette.executeActiveCommand()
+    assert.equal(execute.mock.callCount(), 1)
+    assert.deepEqual(execute.mock.calls[0].arguments, [newCommand])
+})
+
+test('the palette initializes when localStorage access is blocked', t => {
+    globalThis.window = {
+        get localStorage() { throw new Error('Access denied') },
+    }
+    t.after(() => { delete globalThis.window })
+    const palette = omnisearch({ recentSearchesEnabled: true })
+    const hook = t.mock.fn()
+    palette.$wire = { $hook: hook }
+    palette.$refs = {}
+    palette.$nextTick = callback => callback()
+
+    palette.init()
+
+    assert.deepEqual(palette.recentSearches, [])
+    assert.equal(hook.mock.calls[0].arguments[0], 'morphed')
+})
+
+test('an action runs even when storing recent searches fails', t => {
+    globalThis.window = {
+        localStorage: {
+            getItem: () => null,
+            setItem() { throw new Error('Quota exceeded') },
+        },
+    }
+    t.after(() => { delete globalThis.window })
+    const palette = omnisearch({ recentSearchesEnabled: true, recentSearchesMax: 5 })
+    const executeAction = t.mock.fn()
+    palette.$refs = { input: { value: 'search term' } }
+    palette.$wire = { set: () => {}, executeAction }
+
+    palette.execute({ type: 'action', id: 'test-action' })
+
+    assert.deepEqual(palette.recentSearches, ['search term'])
+    assert.deepEqual(executeAction.mock.calls[0].arguments, ['test-action'])
+})
+
+test('global shortcuts are available after initialization and after a search morph', t => {
+    const palette = omnisearch({ shortcutKey: 'mod+k' })
+    const globalAction = { id: 'global', type: 'action', shortcut: 'mod+shift+u' }
+    const event = { key: 'U', ctrlKey: true, shiftKey: true, preventDefault() {} }
+    let morph
+    palette.$wire = { $hook: (name, callback) => { morph = callback } }
+    palette.$refs = { results: { dataset: { globalShortcuts: JSON.stringify([globalAction]) } } }
+    palette.$nextTick = callback => callback()
+    const execute = t.mock.method(palette, 'execute', () => {})
+
+    palette.init()
+    palette.handleKeydown(event)
+    assert.deepEqual(execute.mock.calls[0].arguments, [globalAction])
+
+    morph()
+    palette.handleKeydown({ ...event, repeat: true })
+    palette.handleKeydown({ ...event, isComposing: true })
+    palette.handleKeydown(event)
+    assert.equal(execute.mock.callCount(), 2)
+    assert.deepEqual(execute.mock.calls[1].arguments, [globalAction])
+
+    palette.$refs.results.dataset.globalShortcuts = '[]'
+    morph()
+    palette.handleKeydown(event)
+    assert.equal(execute.mock.callCount(), 2)
+})
+
+test('closing the palette returns focus to the original trigger', t => {
+    const palette = omnisearch({})
+    const trigger = { isConnected: true, focus: t.mock.fn() }
+    const input = { focus: t.mock.fn(), select: t.mock.fn() }
+    const nextTicks = []
+    palette.$refs = { input }
+    palette.$nextTick = callback => nextTicks.push(callback)
+
+    palette.openPalette(trigger)
+    nextTicks.shift()()
+    assert.equal(input.focus.mock.callCount(), 1)
+
+    palette.openPalette(input)
+    nextTicks.shift()()
+    palette.closePalette(false)
+    nextTicks.shift()()
+    assert.equal(trigger.focus.mock.callCount(), 1)
+    assert.equal(input.focus.mock.callCount(), 2)
+})
+
+test('navigation ignores unsafe schemes and still accepts relative routes', t => {
+    const navigate = t.mock.fn()
+    globalThis.window = {
+        location: { origin: 'https://example.test', href: 'https://example.test/dashboard' },
+        Livewire: { navigate },
+    }
+    t.after(() => { delete globalThis.window })
+    const palette = omnisearch({})
+    palette.$refs = {}
+    palette.$wire = { set() {} }
+
+    palette.execute({ type: 'url', url: 'javascript:' })
+    palette.execute({ type: 'url', url: 'data:,' })
+    assert.equal(window.location.href, 'https://example.test/dashboard')
+    assert.equal(navigate.mock.callCount(), 0)
+
+    palette.execute({ type: 'url', url: '/settings' })
+    assert.deepEqual(navigate.mock.calls[0].arguments, ['/settings'])
 })

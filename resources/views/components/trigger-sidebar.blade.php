@@ -13,7 +13,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
 
 <button
     type="button"
-    x-on:click="$dispatch('open-omnisearch')"
+    x-on:click="$dispatch('open-omnisearch', { trigger: $el })"
     class="omnisearch-trigger-sidebar"
     aria-label="{{ __('omnisearch::omnisearch.trigger_aria_label') }}"
 >
