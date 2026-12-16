@@ -16,6 +16,7 @@ return [
     'clear' => 'Hapus',
     'remove_aria_label' => 'Hapus',
     'dialog_aria_label' => 'Pencarian',
+    'close_aria_label' => 'Tutup pencarian',
 
     'no_results' => 'Tidak ada hasil untuk ":query"',
     'try' => 'Coba:',

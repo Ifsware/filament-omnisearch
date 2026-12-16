@@ -158,6 +158,20 @@
     color: var(--omnisearch-kbd-text);
 }
 
+@media (min-width: 64rem) {
+    .fi-body-has-sidebar-collapsible-on-desktop:not(.fi-body-has-top-navigation) .fi-sidebar:not(.fi-sidebar-open) .omnisearch-trigger-sidebar {
+        justify-content: center;
+        max-width: 2.5rem;
+        min-height: 2.5rem;
+        margin-inline: auto;
+        padding: 0;
+    }
+
+    .fi-body-has-sidebar-collapsible-on-desktop:not(.fi-body-has-top-navigation) .fi-sidebar:not(.fi-sidebar-open) .omnisearch-trigger-sidebar > :is(.omnisearch-trigger-label, .omnisearch-trigger-kbd) {
+        display: none;
+    }
+}
+
 /* ─── Overlay ─────────────────────────────────────────────────────────────── */
 .omnisearch-overlay {
     position: fixed;

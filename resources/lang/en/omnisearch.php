@@ -16,6 +16,7 @@ return [
     'clear' => 'Clear',
     'remove_aria_label' => 'Remove',
     'dialog_aria_label' => 'Search',
+    'close_aria_label' => 'Close search',
 
     'no_results' => 'No results for ":query"',
     'try' => 'Try:',

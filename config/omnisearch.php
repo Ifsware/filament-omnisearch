@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Ifsware\Omnisearch\Scopes\OmnisearchActionScope;
 use Ifsware\Omnisearch\Scopes\OmnisearchNavigationScope;
 use Ifsware\Omnisearch\Scopes\OmnisearchPanelScope;
 use Ifsware\Omnisearch\Scopes\OmnisearchResourceScope;
@@ -27,6 +28,7 @@ return [
         OmnisearchNavigationScope::class,
         OmnisearchResourceScope::class,
         OmnisearchPanelScope::class,
+        OmnisearchActionScope::class,
     ],
 
     /*

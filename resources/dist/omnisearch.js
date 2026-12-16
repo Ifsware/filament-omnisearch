@@ -4,15 +4,23 @@
     // ─── Pure helpers (covered by tests/js) ─────────────────────────────────
 
     const matchesShortcut = (event, shortcut) => {
-        const parts = String(shortcut).toLowerCase().split('+')
-        const key = parts[parts.length - 1]
-        if (String(event.key ?? '').toLowerCase() !== key) return false
-        if (parts.includes('mod') && !event.metaKey && !event.ctrlKey) return false
-        if (parts.includes('ctrl') && !event.ctrlKey) return false
-        if (parts.includes('meta') && !event.metaKey) return false
-        if (parts.includes('shift') && !event.shiftKey) return false
-        if (parts.includes('alt') && !event.altKey) return false
-        return true
+        const modifiers = String(shortcut ?? '').toLowerCase().split('+').map(part => part.trim())
+        const key = modifiers.pop()
+        if (!key || String(event.key ?? '').toLowerCase() !== key) return false
+        if (modifiers.some(modifier => !['mod', 'ctrl', 'meta', 'shift', 'alt'].includes(modifier))) return false
+        if (Boolean(event.shiftKey) !== modifiers.includes('shift')) return false
+        if (Boolean(event.altKey) !== modifiers.includes('alt')) return false
+
+        const ctrl = modifiers.includes('ctrl')
+        const meta = modifiers.includes('meta')
+        const ctrlPressed = Boolean(event.ctrlKey)
+        const metaPressed = Boolean(event.metaKey)
+
+        if (modifiers.includes('mod')) {
+            return (ctrlPressed && metaPressed === meta) || (metaPressed && ctrlPressed === ctrl)
+        }
+
+        return ctrlPressed === ctrl && metaPressed === meta
     }
 
     // Position to move to in a list of `length` items, wrapping around both ends
@@ -37,6 +45,14 @@
         }
     }
 
+    const useRecentSearchesStorage = (callback) => {
+        try {
+            return callback(window.localStorage)
+        } catch {
+            return undefined
+        }
+    }
+
     // ─── Alpine component ───────────────────────────────────────────────────
 
     const omnisearch = ({ shortcutKey, recentSearchesEnabled, recentSearchesMax, recentSearchesKey }) => ({
@@ -49,17 +65,18 @@
         recentSearchesEnabled,
         pageActions: [],
         itemShortcuts: [],
-        isFirstNavigation: true,
-        recentSearches: readRecentSearches(window.localStorage, recentSearchesKey),
+        returnFocusTo: null,
+        recentSearches: useRecentSearchesStorage(storage => readRecentSearches(storage, recentSearchesKey)) ?? [],
         renderedSearch: '',
 
         init() {
             // Recent searches used to share one key between every user of the browser
-            window.localStorage.removeItem('omnisearch-recent')
+            useRecentSearchesStorage(storage => storage.removeItem('omnisearch-recent'))
             this.$wire.$hook('morphed', () => this.$nextTick(() => this.afterRender()))
+            this.$nextTick(() => this.rebuildItemShortcuts())
         },
         afterRender() {
-            const search = this.$wire.search ?? ''
+            const search = this.$refs.results?.dataset.renderedSearch ?? ''
             if (search !== this.renderedSearch) {
                 this.renderedSearch = search
                 if (search.trim()) this.highlightFirstResult()
@@ -96,7 +113,7 @@
             document.body.removeChild(el)
         },
         storeRecentSearches() {
-            window.localStorage.setItem(recentSearchesKey, JSON.stringify(this.recentSearches))
+            useRecentSearchesStorage(storage => storage.setItem(recentSearchesKey, JSON.stringify(this.recentSearches)))
         },
         addRecentSearch(term) {
             if (!this.recentSearchesEnabled || !term.trim()) return
@@ -109,62 +126,64 @@
         },
         clearRecentSearches() {
             this.recentSearches = []
-            window.localStorage.removeItem(recentSearchesKey)
+            useRecentSearchesStorage(storage => storage.removeItem(recentSearchesKey))
         },
         applyRecentSearch(term) {
             this.$wire.set('search', term)
             this.$nextTick(() => this.$refs.input.focus())
         },
-        matchesShortcutString(event, shortcut) {
-            return matchesShortcut(event, shortcut)
-        },
         rebuildItemShortcuts() {
-            const shortcuts = []
-            for (const action of this.pageActions) {
-                if (action.shortcut) shortcuts.push({ shortcut: action.shortcut, command: action })
-            }
-            for (const el of this.commandElements('[data-command]')) {
+            const shortcuts = JSON.parse(this.$refs.results?.dataset.globalShortcuts ?? '[]')
+            for (const el of this.commandElements('[data-command]:not([data-command-key^="page-"])')) {
                 try {
                     const cmd = JSON.parse(el.dataset.command)
-                    if (cmd?.shortcut) shortcuts.push({ shortcut: cmd.shortcut, command: cmd })
+                    if (cmd?.shortcut) shortcuts.push(cmd)
                 } catch {}
             }
             this.itemShortcuts = shortcuts
         },
         handleKeydown(event) {
-            if (matchesShortcut(event, this.shortcutKey)) { event.preventDefault(); this.openPalette(); return }
-            for (const action of this.pageActions) {
-                if (action.shortcut && matchesShortcut(event, action.shortcut)) {
-                    event.preventDefault()
-                    this.execute(action)
-                    return
-                }
+            if (event.defaultPrevented || event.isComposing) return
+            if (matchesShortcut(event, this.shortcutKey)) {
+                event.preventDefault()
+                if (!event.repeat) this.openPalette()
+                return
             }
-            for (const entry of this.itemShortcuts) {
-                if (matchesShortcut(event, entry.shortcut)) {
-                    event.preventDefault()
-                    this.execute(entry.command)
-                    return
-                }
-            }
+            const command = [...this.pageActions, ...this.itemShortcuts].find(item => matchesShortcut(event, item.shortcut))
+            if (!command) return
+
+            event.preventDefault()
+            if (!event.repeat) this.execute(command)
         },
-        openPalette() {
+        isUnmodifiedKey(event) {
+            return !event.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey
+        },
+        openPalette(trigger = document.activeElement) {
+            if (!this.open) this.returnFocusTo = trigger
             this.open = true
             this.activeKey = null
             this.activePreview = null
             this.$nextTick(() => {
+                if (!this.open) return
                 this.activeKey = this.commandElements('.omnisearch-topbar [data-command-key]')[0]?.dataset.commandKey ?? null
                 this.$refs.input.focus()
                 this.$refs.input.select()
             })
         },
-        closePalette(resetSearch = true) {
+        closePalette(resetSearch = true, restoreFocus = true) {
+            const previousFocus = this.returnFocusTo
+            this.returnFocusTo = null
             this.open = false
             this.activeKey = null
             this.activePreview = null
             this.searchQuery = ''
             if (resetSearch) {
                 this.$wire.set('search', '')
+            }
+            if (restoreFocus && previousFocus?.isConnected) {
+                this.$nextTick(() => {
+                    if (!this.open && previousFocus.isConnected) previousFocus.focus({ preventScroll: true })
+                })
             }
         },
         setActiveKey(key) {
@@ -222,10 +241,18 @@
             }
             if (command.type === 'recent') { this.applyRecentSearch(command.term); return }
             if (command.type === 'clear') { this.clearRecentSearches(); return }
+            if (!command.url) return
+
+            let destination
+            try {
+                destination = new URL(command.url, window.location.origin)
+            } catch {
+                return
+            }
+            if (['javascript:', 'data:', 'vbscript:'].includes(destination.protocol)) return
+
             if (term) this.addRecentSearch(term)
             this.closePalette()
-            if (!command.url) return
-            const destination = new URL(command.url, window.location.origin)
             if (window.Livewire?.navigate && destination.origin === window.location.origin && !command.id?.startsWith('panel.')) {
                 window.Livewire.navigate(`${destination.pathname}${destination.search}${destination.hash}`)
                 return
@@ -233,6 +260,9 @@
             window.location.href = destination.toString()
         },
         executeActiveCommand() {
+            const query = this.$refs.input?.value.trim() ?? ''
+            if (query !== this.$refs.results?.dataset.renderedSearch?.trim()) return
+
             const el = this.activeElement()
             this.execute(el ? JSON.parse(el.dataset.command ?? 'null') : null)
         },

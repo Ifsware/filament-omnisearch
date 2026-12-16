@@ -16,6 +16,7 @@ return [
     'clear' => 'Wissen',
     'remove_aria_label' => 'Verwijderen',
     'dialog_aria_label' => 'Zoeken',
+    'close_aria_label' => 'Zoeken sluiten',
 
     'no_results' => 'Geen resultaten voor ":query"',
     'try' => 'Probeer:',
