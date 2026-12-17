@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 namespace Ifsware\Omnisearch\Contracts;
 
+/**
+ * @phpstan-type Preview array{
+ *     title: string,
+ *     fields?: array<int, array{label: string, value: string}>,
+ *     imageUrl?: string,
+ *     imageAlt?: string,
+ * }
+ */
 interface OmnisearchScope
 {
     /**
@@ -20,6 +28,7 @@ interface OmnisearchScope
      *     modalId?: string,
      *     action?: callable,
      *     shortcut?: string,
+     *     preview?: Preview|null,
      * }>
      */
     public function getItems(string $query, array $context): array;

@@ -199,6 +199,9 @@ final class OmnisearchScopeTest extends TestbenchTestCase
         $this->assertStringContainsString('Preview Item', $html);
         $this->assertStringContainsString('"preview"', $html);
         $this->assertStringContainsString('Preview Title', $html);
+        $this->assertStringContainsString('"imageUrl":"\/storage\/preview.jpg"', $html);
+        $this->assertStringContainsString('"imageAlt":"Preview image"', $html);
+        $this->assertStringContainsString(':src="activePreview.imageUrl"', $html);
     }
 
     public function test_results_include_the_search_that_rendered_them(): void

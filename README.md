@@ -393,6 +393,23 @@ OmnisearchAction::make('copy-api-key')
     ->clipboard($user->api_key),
 ```
 
+### Image previews
+
+Add a `preview` block to a result to show an image in the side panel when the result is highlighted.
+
+```php
+'preview' => [
+    'title' => 'Product photo',
+    'imageUrl' => '/storage/products/photo.jpg',
+    'imageAlt' => 'Black backpack viewed from the front',
+    'fields' => [
+        ['label' => 'Folder', 'value' => 'Products'],
+    ],
+],
+```
+
+`imageUrl` accepts relative URLs and HTTP or HTTPS URLs. `imageAlt` defaults to the title, and `fields` is optional. Return only images the current user is allowed to view.
+
 ### Register the scope
 
 Add it to `config/omnisearch.php`:

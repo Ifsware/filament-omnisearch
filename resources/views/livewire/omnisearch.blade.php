@@ -20,6 +20,7 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
         recentSearchesKey: @js($recentSearchesKey),
     })"
     x-on:keydown.window="handleKeydown($event)"
+    x-on:mousemove="handleMouseMove($event)"
     x-on:open-omnisearch.window="openPalette($event.detail?.trigger)"
     x-on:omnisearch-page-actions.window="pageActions = $event.detail.actions ?? []"
     x-on:livewire:navigating.window="closePalette(false, false); pageActions = []; itemShortcuts = []"
@@ -334,7 +335,16 @@ $shortcutDisplay = collect(explode('+', config('omnisearch.shortcut', 'mod+k')))
                         <div class="omnisearch-preview-eyebrow">{{ __('omnisearch::omnisearch.preview') }}</div>
                         <div class="omnisearch-preview-title" x-text="activePreview?.title"></div>
                     </div>
-                    <div class="omnisearch-preview-fields">
+                    <template x-if="activePreview?.imageUrl">
+                        <img
+                            class="omnisearch-preview-image"
+                            :src="activePreview.imageUrl"
+                            :alt="activePreview.imageAlt ?? activePreview.title"
+                            referrerpolicy="no-referrer"
+                            decoding="async"
+                        >
+                    </template>
+                    <div class="omnisearch-preview-fields" x-show="activePreview?.fields?.length">
                         <template x-for="field in (activePreview?.fields ?? [])" :key="field.label">
                             <div class="omnisearch-preview-field">
                                 <div class="omnisearch-preview-label" x-text="field.label"></div>

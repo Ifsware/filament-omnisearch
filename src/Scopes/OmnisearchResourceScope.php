@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
+/** @phpstan-import-type Preview from OmnisearchScope */
 final class OmnisearchResourceScope implements OmnisearchScope
 {
     use ResolvesOmnisearchIcon;
@@ -28,7 +29,7 @@ final class OmnisearchResourceScope implements OmnisearchScope
 
     /**
      * @param  array<string, mixed>  $context
-     * @return array<int, array{id: string, type: 'url'|'modal'|'action', group: string, title: string, subtitle: string, icon: string, keywords: array<int, string>, url?: string, modalId?: string, action?: callable, shortcut?: string}>
+     * @return array<int, array{id: string, type: 'url', group: string, title: string, subtitle: string, icon: string, keywords: array<int, string>, url: string, preview: Preview|null}>
      */
     public function getItems(string $query, array $context): array
     {
@@ -130,7 +131,7 @@ final class OmnisearchResourceScope implements OmnisearchScope
     }
 
     /**
-     * @return array{title: string, fields: array<int, array{label: string, value: string}>}|null
+     * @return Preview|null
      */
     private function buildPreview(GlobalSearchResult $result): ?array
     {

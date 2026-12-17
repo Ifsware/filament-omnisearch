@@ -59,6 +59,8 @@
         open: false,
         activeKey: null,
         activePreview: null,
+        keyboardNavigating: false,
+        pointerPosition: null,
         searchQuery: '',
         copiedId: null,
         shortcutKey,
@@ -101,7 +103,21 @@
             }
             const el = this.activeElement()
             const cmd = el ? JSON.parse(el.dataset.command ?? 'null') : null
-            this.activePreview = cmd?.preview ?? null
+            const preview = cmd?.preview ?? null
+            if (!preview?.imageUrl) {
+                this.activePreview = preview
+                return
+            }
+
+            let imageUrl = null
+            if (typeof preview.imageUrl === 'string' && preview.imageUrl.trim()) {
+                try {
+                    const url = new URL(preview.imageUrl, document.baseURI)
+                    if (url.protocol === 'https:' || url.protocol === 'http:') imageUrl = url.href
+                } catch {}
+            }
+
+            this.activePreview = { ...preview, imageUrl }
         },
         copyFallback(text) {
             const el = document.createElement('textarea')
@@ -163,6 +179,7 @@
             this.open = true
             this.activeKey = null
             this.activePreview = null
+            this.keyboardNavigating = false
             this.$nextTick(() => {
                 if (!this.open) return
                 this.activeKey = this.commandElements('.omnisearch-topbar [data-command-key]')[0]?.dataset.commandKey ?? null
@@ -176,6 +193,7 @@
             this.open = false
             this.activeKey = null
             this.activePreview = null
+            this.keyboardNavigating = false
             this.searchQuery = ''
             if (resetSearch) {
                 this.$wire.set('search', '')
@@ -187,12 +205,28 @@
             }
         },
         setActiveKey(key) {
+            if (this.keyboardNavigating) return
+
             this.activeKey = key
             this.updatePreview()
+        },
+        handleMouseMove(event) {
+            const { clientX, clientY, movementX, movementY } = event
+            const previous = this.pointerPosition
+            if (previous?.x === clientX && previous.y === clientY) return
+
+            this.pointerPosition = { x: clientX, y: clientY }
+            if (!this.keyboardNavigating || (!previous && movementX === 0 && movementY === 0)) return
+
+            this.keyboardNavigating = false
+            const key = event.target.closest('[data-command-key]')?.dataset.commandKey
+            if (key) this.setActiveKey(key)
         },
         moveWithin(items, direction) {
             const nextPos = nextPosition(items.findIndex(el => el.dataset.commandKey === this.activeKey), direction, items.length)
             if (nextPos === -1) return
+
+            this.keyboardNavigating = true
             this.activeKey = items[nextPos].dataset.commandKey
             this.$nextTick(() => items[nextPos]?.scrollIntoView({ block: 'nearest' }))
         },
