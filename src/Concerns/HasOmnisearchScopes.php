@@ -7,6 +7,7 @@ namespace Ifsware\Omnisearch\Concerns;
 use Ifsware\Omnisearch\Contracts\OmnisearchScope;
 use Ifsware\Omnisearch\OmnisearchFuzzyMatcher;
 
+/** @phpstan-import-type Preview from OmnisearchScope */
 trait HasOmnisearchScopes
 {
     /** @var array<int, class-string<OmnisearchScope>> */
@@ -43,6 +44,7 @@ trait HasOmnisearchScopes
      *     action?: callable,
      *     shortcut?: string,
      *     text?: string,
+     *     preview?: Preview|null,
      * }>
      */
     public function getScopedItems(string $query, array $context): array

@@ -13,10 +13,6 @@ final class PreviewScopeStub implements OmnisearchScope
         return true;
     }
 
-    /**
-     * @param  array<string, mixed>  $context
-     * @return array<int, array{id: string, type: 'url'|'modal'|'action', group: string, title: string, subtitle: string, icon: string, keywords: array<int, string>, url?: string, modalId?: string, action?: callable, shortcut?: string, preview?: array{title: string, fields: array<int, array{label: string, value: string}>}}>
-     */
     public function getItems(string $query, array $context): array
     {
         return [
@@ -31,6 +27,8 @@ final class PreviewScopeStub implements OmnisearchScope
                 'url' => '/preview',
                 'preview' => [
                     'title' => 'Preview Title',
+                    'imageUrl' => '/storage/preview.jpg',
+                    'imageAlt' => 'Preview image',
                     'fields' => [
                         ['label' => 'Email', 'value' => 'test@example.com'],
                     ],

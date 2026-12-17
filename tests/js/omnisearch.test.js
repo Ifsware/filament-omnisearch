@@ -45,6 +45,82 @@ test('nextPosition starts at the matching end without a selection', () => {
     assert.equal(nextPosition(-1, 1, 0), -1)
 })
 
+test('arrow navigation ignores hover from scrolling until the mouse is moved', () => {
+    const palette = omnisearch({})
+    const results = ['image-a', 'image-b', 'navigation'].map(commandKey => ({
+        dataset: { commandKey, command: '{}' },
+        scrollIntoView() { palette.setActiveKey('navigation') },
+    }))
+    palette.$refs = { omnisearchContent: { querySelectorAll: () => results } }
+    palette.$nextTick = callback => callback()
+    palette.setActiveKey('navigation')
+
+    const mouse = {
+        clientX: 100,
+        clientY: 200,
+        movementX: 0,
+        movementY: 0,
+        target: { closest: () => results[2] },
+    }
+
+    palette.moveSelection(-1)
+    assert.equal(palette.activeKey, 'image-b')
+    palette.handleMouseMove(mouse)
+    palette.setActiveKey('navigation')
+    assert.equal(palette.activeKey, 'image-b')
+
+    palette.moveSelection(-1)
+    assert.equal(palette.activeKey, 'image-a')
+    palette.moveSelection(1)
+    assert.equal(palette.activeKey, 'image-b')
+
+    palette.handleMouseMove({ ...mouse, clientX: 101, movementX: 1 })
+    assert.equal(palette.activeKey, 'navigation')
+    palette.setActiveKey('image-a')
+    assert.equal(palette.activeKey, 'image-a')
+})
+
+test('preview supports images with or without text fields', t => {
+    globalThis.document = { baseURI: 'https://example.test/admin' }
+    t.after(() => { delete globalThis.document })
+    const palette = omnisearch({})
+    const result = { dataset: { commandKey: 'item-0' } }
+    palette.$refs = { omnisearchContent: { querySelectorAll: () => [result] } }
+    palette.searchQuery = 'image'
+
+    const fields = [{ label: 'Folder', value: 'Products' }]
+    const imagePreview = { title: 'Image', imageAlt: 'Black backpack', imageUrl: '/storage/image.jpg', fields }
+    result.dataset.command = JSON.stringify({ preview: imagePreview })
+    palette.setActiveKey('item-0')
+    assert.deepEqual(palette.activePreview, { ...imagePreview, imageUrl: 'https://example.test/storage/image.jpg' })
+
+    const imageOnly = { title: 'Another image', imageUrl: 'https://cdn.example.test/another.jpg' }
+    result.dataset.command = JSON.stringify({ preview: imageOnly })
+    palette.updatePreview()
+    assert.deepEqual(palette.activePreview, imageOnly)
+
+    const textPreview = { title: 'Text', fields }
+    result.dataset.command = JSON.stringify({ preview: textPreview })
+    palette.updatePreview()
+    assert.deepEqual(palette.activePreview, textPreview)
+})
+
+test('preview discards unsupported image URLs and keeps its text', t => {
+    globalThis.document = { baseURI: 'https://example.test/admin' }
+    t.after(() => { delete globalThis.document })
+    const palette = omnisearch({})
+    const result = { dataset: { commandKey: 'item-0' } }
+    palette.$refs = { omnisearchContent: { querySelectorAll: () => [result] } }
+    palette.searchQuery = 'image'
+    const fields = [{ label: 'Folder', value: 'Products' }]
+
+    for (const imageUrl of ['javascript:alert(1)', 'data:image/svg+xml,<svg/>', 'https://[']) {
+        result.dataset.command = JSON.stringify({ preview: { title: 'Image', imageUrl, fields } })
+        palette.setActiveKey('item-0')
+        assert.deepEqual(palette.activePreview, { title: 'Image', imageUrl: null, fields })
+    }
+})
+
 test('withRecentSearch moves the term to the front and keeps the maximum', () => {
     assert.deepEqual(withRecentSearch(['a', 'b', 'c'], 'b', 5), ['b', 'a', 'c'])
     assert.deepEqual(withRecentSearch(['a', 'b', 'c'], 'd', 3), ['d', 'a', 'b'])

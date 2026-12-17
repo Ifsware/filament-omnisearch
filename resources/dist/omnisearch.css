@@ -420,6 +420,13 @@
     line-height: 1.35;
     word-break: break-word;
 }
+.omnisearch-preview-image {
+    display: block;
+    width: 100%;
+    max-height: 16rem;
+    object-fit: contain;
+    border-radius: var(--omnisearch-radius-item);
+}
 .omnisearch-preview-fields {
     display: flex;
     flex-direction: column;
@@ -611,6 +618,7 @@
         gap: 0.75rem;
     }
     .omnisearch-preview-header { padding-bottom: 0.625rem; }
+    .omnisearch-preview-image { max-height: 9rem; }
 }
 
 /* Touch screens have no keyboard to use the footer shortcuts with */
