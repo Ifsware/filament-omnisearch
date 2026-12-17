@@ -4,6 +4,34 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-17
+
+### Added
+
+- Custom scopes can show an image in the preview panel with `preview.imageUrl` and an optional `preview.imageAlt`, alongside the text fields.
+- The `OmnisearchScope` contract declares the preview payload for static analysis.
+
+### Fixed
+
+- Moving through the results with the arrow keys keeps the selected result when a stationary mouse pointer triggers a hover event. Moving the mouse restores pointer selection.
+
+Run `php artisan filament:assets` after updating.
+
+## [1.3.1] - 2026-12-16
+
+### Fixed
+
+- The search button shows a centered icon when the desktop sidebar is collapsed. Its label and shortcut reappear when the sidebar expands.
+- The palette keeps keyboard focus while open and returns focus to the opener when it closes.
+- Enter waits for results that match the current query.
+- Escape and the arrow keys leave the page controls alone while the palette is closed.
+- Global action shortcuts work from the first page load and stay available while filtering. Page shortcuts stay on their own page, and extra modifier keys no longer match a shortcut.
+- Search and actions keep working when the browser blocks recent-search storage.
+- Registered actions require authentication on the panel's guard.
+- Search results block executable URL schemes.
+
+Run `php artisan filament:assets` after updating. Applications with an older published configuration should add `OmnisearchActionScope::class` to `omnisearch.scopes` to enable global actions and their shortcuts.
+
 ## [1.3.0] - 2026-12-10
 
 ### Added
@@ -57,6 +85,8 @@ All notable changes to this plugin are documented here. The format follows
 
 - First release.
 
+[1.4.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.3.1...v1.4.0
+[1.3.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.1.0...v1.2.0
