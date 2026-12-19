@@ -1,0 +1,11 @@
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml export-ignore
+/rector.php export-ignore
+/resources/img export-ignore
+/resources/views/workbench export-ignore
+/stubs export-ignore
+/testbench.yaml export-ignore
+/tests export-ignore

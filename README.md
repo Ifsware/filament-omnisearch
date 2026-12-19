@@ -8,7 +8,7 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 
 ## Preview
 
-![preview](resources/img/preview.png)
+![preview](https://raw.githubusercontent.com/Ifsware/filament-omnisearch/main/resources/img/preview.png)
 
 ## Features
 
@@ -575,6 +575,10 @@ composer test-js      # Node tests for resources/dist/omnisearch.js
 ```
 
 GitHub Actions runs Pint, PHPStan and Rector, plus PHPUnit on PHP 8.2–8.5 and the Node tests, for every pull request and push to `main`. Pushing a `v*` tag creates a GitHub release with generated notes.
+
+## Security
+
+See the [security policy](SECURITY.md) for private vulnerability reporting.
 
 ## License
 
