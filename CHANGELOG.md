@@ -4,6 +4,12 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- Composer excludes affected versions of Guzzle and Nette PHP Generator when resolving dependencies. [Guzzle advisory](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw), [Nette advisory](https://github.com/nette/php-generator/security/advisories/GHSA-mp5c-9gfw-hcpj).
+
 ## [1.4.0] - 2026-12-17
 
 ### Added
