@@ -582,4 +582,4 @@ See the [security policy](SECURITY.md) for private vulnerability reporting.
 
 ## License
 
-MIT
+[MIT](LICENSE)
