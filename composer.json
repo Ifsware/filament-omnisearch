@@ -25,6 +25,7 @@
     },
     "conflict": {
         "guzzlehttp/guzzle": ">=7.0.0 <7.19.1 || >=8.0.0 <8.8.1",
+        "league/commonmark": ">=2.6.0 <2.11.1",
         "nette/php-generator": "<4.2.5"
     },
     "autoload": {
