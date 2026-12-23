@@ -6,6 +6,12 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-23
+
+### Security
+
+- Composer excludes affected versions of League CommonMark when resolving dependencies. [CommonMark advisory](https://github.com/thephpleague/commonmark/security/advisories/GHSA-3jp3-hwvj-8g9p).
+
 ## [1.4.2] - 2026-12-23
 
 ### Changed
@@ -104,6 +110,7 @@ Run `php artisan filament:assets` after updating. Applications with an older pub
 
 - First release.
 
+[1.4.3]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.3.1...v1.4.0
