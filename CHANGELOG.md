@@ -6,6 +6,19 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-23
+
+### Changed
+
+- The MIT license names Ifsware as the copyright holder.
+- GitHub releases are immutable, so a published release tag can no longer be moved.
+
+## [1.4.1] - 2026-12-19
+
+### Added
+
+- The package ships an MIT license file.
+
 ### Security
 
 - Composer excludes affected versions of Guzzle and Nette PHP Generator when resolving dependencies. [Guzzle advisory](https://github.com/guzzle/guzzle/security/advisories/GHSA-jxpx-53gf-mvvw), [Nette advisory](https://github.com/nette/php-generator/security/advisories/GHSA-mp5c-9gfw-hcpj).
@@ -91,6 +104,8 @@ Run `php artisan filament:assets` after updating. Applications with an older pub
 
 - First release.
 
+[1.4.2]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.1...v1.4.2
+[1.4.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Ifsware/filament-omnisearch/compare/v1.2.1...v1.3.0
