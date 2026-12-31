@@ -6,6 +6,13 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-31
+
+### Changed
+
+- CI tests Laravel 12 with Testbench 10 on PHP 8.3 and Laravel 13 with Testbench 11 on PHP 8.3–8.5.
+- The installation requirements document PHP 8.3 as the current minimum for fresh installs with patched OpenSpout releases.
+
 ## [1.4.3] - 2026-12-23
 
 ### Security
@@ -110,6 +117,7 @@ Run `php artisan filament:assets` after updating. Applications with an older pub
 
 - First release.
 
+[1.4.4]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.3...v1.4.4
 [1.4.3]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/Ifsware/filament-omnisearch/compare/v1.4.0...v1.4.1
