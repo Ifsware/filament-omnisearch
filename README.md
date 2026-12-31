@@ -26,12 +26,14 @@ Think of it as Spotlight or VS Code's command palette, built specifically for Fi
 
 | Package | Supported | Tested in CI |
 |---------|-----------|--------------|
-| PHP | 8.2+ | 8.2, 8.3, 8.4, 8.5 |
-| Laravel | 11.28+, 12 | 12 |
+| PHP | 8.3+ for fresh installs | 8.3, 8.4, 8.5 |
+| Laravel | 11.28+, 12, 13 | 12, 13 |
 | Filament | 5.x | 5.12 |
 | Livewire | 4.x | 4.4 |
 
-> Every Laravel 11 release and Filament releases before 5.12.1 are affected by security advisories, so Composer blocks them by default. Use Laravel 12 with an up-to-date Filament 5.
+> Every Laravel 11 release and Filament releases before 5.12.1 are affected by security advisories, so Composer blocks them by default. Use Laravel 12 or 13 with an up-to-date Filament 5.
+
+> The patched OpenSpout releases allowed by Filament make PHP 8.3 the current minimum for fresh installs under Composer's default security policy. [OpenSpout advisory](https://github.com/openspout/openspout/security/advisories/GHSA-84qc-g7hh-cwgg)
 
 ## Installation
 
@@ -574,7 +576,7 @@ composer rector       # Rector (apply)
 composer test-js      # Node tests for resources/dist/omnisearch.js
 ```
 
-GitHub Actions runs Pint, PHPStan and Rector, plus PHPUnit on PHP 8.2–8.5 and the Node tests, for every pull request and push to `main`. Pushing a `v*` tag creates a GitHub release with generated notes.
+GitHub Actions runs Pint, PHPStan, Rector, and the Node tests for every pull request and push to `main`. PHPUnit runs with Laravel 12 on PHP 8.3 and with Laravel 13 on PHP 8.3–8.5. Pushing a `v*` tag creates a GitHub release with generated notes.
 
 ## Security
 
